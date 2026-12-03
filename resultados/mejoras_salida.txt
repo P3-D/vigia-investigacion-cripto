@@ -1,0 +1,84 @@
+
+BTCUSDT · PERIODO COMPLETO (desde 2018-09-01)
+                              CAGR Sharpe  Max DD  Vol Exposición Giro/año
+Comprar y mantener           29.2%   0.68  -76.6%  61%       100%      0.0
+A  conjunto pesos iguales    41.8%   1.01  -47.3%  40%        56%     14.0
+B  vol obj 30% · umbral 0%   26.9%   1.05  -27.2%  22%        35%     10.5
+B  vol obj 40% · umbral 0%   32.4%   1.04  -34.7%  28%        43%     12.4
+B  vol obj 50% · umbral 0%   35.8%   1.02  -41.1%  32%        49%     13.3
+B  vol obj 60% · umbral 0%   38.9%   1.03  -44.5%  35%        53%     13.8
+B  vol obj 30% · umbral 5%   27.4%   1.07  -25.4%  22%        35%      7.7
+B  vol obj 40% · umbral 5%   32.7%   1.05  -34.1%  28%        43%      9.8
+B  vol obj 50% · umbral 5%   36.0%   1.03  -39.3%  32%        49%     10.9
+B  vol obj 60% · umbral 5%   38.8%   1.03  -42.9%  35%        53%     11.6
+B  vol obj 30% · umbral 10%  26.4%   1.04  -28.1%  22%        35%      5.7
+B  vol obj 40% · umbral 10%  34.4%   1.09  -29.8%  28%        43%      7.3
+B  vol obj 50% · umbral 10%  36.7%   1.05  -37.1%  32%        49%      7.7
+B  vol obj 60% · umbral 10%  38.2%   1.02  -41.5%  35%        52%      8.5
+C1 hedge eta=1               40.6%   1.00  -50.7%  39%        55%     20.5
+C1 hedge eta=3               39.9%   0.97  -57.3%  40%        54%     27.5
+C1 hedge eta=10              39.8%   0.95  -61.2%  41%        55%     29.4
+C2 peso ∝ Sharpe 365d        33.3%   0.84  -52.2%  41%        57%     18.1
+
+BTCUSDT · FUERA DE MUESTRA (desde 2022-07-01)
+                              CAGR Sharpe  Max DD  Vol Exposición Giro/año
+Comprar y mantener           29.1%   0.68  -53.0%  47%       100%      0.0
+A  conjunto pesos iguales    28.2%   0.82  -27.2%  31%        57%     13.9
+B  vol obj 30% · umbral 0%   21.0%   0.78  -19.4%  22%        41%     11.9
+B  vol obj 40% · umbral 0%   25.6%   0.82  -20.7%  27%        50%     13.5
+B  vol obj 50% · umbral 0%   27.3%   0.82  -23.3%  29%        55%     13.7
+B  vol obj 60% · umbral 0%   28.2%   0.83  -26.4%  30%        56%     13.8
+B  vol obj 30% · umbral 5%   21.1%   0.79  -19.0%  22%        41%      9.1
+B  vol obj 40% · umbral 5%   25.8%   0.83  -19.9%  27%        50%     10.9
+B  vol obj 50% · umbral 5%   26.9%   0.81  -24.3%  29%        55%     11.7
+B  vol obj 60% · umbral 5%   27.8%   0.82  -26.6%  30%        56%     11.9
+B  vol obj 30% · umbral 10%  20.6%   0.77  -18.1%  22%        41%      6.8
+B  vol obj 40% · umbral 10%  27.0%   0.87  -20.2%  27%        50%      8.6
+B  vol obj 50% · umbral 10%  29.3%   0.88  -21.5%  29%        54%      8.1
+B  vol obj 60% · umbral 10%  27.5%   0.82  -26.4%  30%        56%      8.7
+C1 hedge eta=1               26.3%   0.78  -30.4%  30%        55%     20.6
+C1 hedge eta=3               26.1%   0.76  -31.8%  31%        54%     26.4
+C1 hedge eta=10              28.9%   0.81  -33.2%  33%        55%     25.1
+C2 peso ∝ Sharpe 365d        24.0%   0.70  -30.2%  32%        58%     15.1
+
+ETHUSDT · PERIODO COMPLETO (desde 2018-09-01)
+                              CAGR Sharpe  Max DD  Vol Exposición Giro/año
+Comprar y mantener           23.2%   0.64  -79.3%  82%       100%      0.0
+A  conjunto pesos iguales    42.2%   0.88  -54.2%  53%        53%     13.4
+B  vol obj 30% · umbral 0%   24.8%   0.99  -21.8%  22%        25%      8.0
+B  vol obj 40% · umbral 0%   31.5%   0.99  -28.9%  29%        32%     10.2
+B  vol obj 50% · umbral 0%   36.8%   0.99  -35.9%  35%        39%     11.7
+B  vol obj 60% · umbral 0%   41.0%   0.98  -41.3%  40%        44%     12.8
+B  vol obj 30% · umbral 5%   24.5%   0.98  -21.8%  22%        24%      5.2
+B  vol obj 40% · umbral 5%   31.7%   1.00  -29.4%  29%        32%      7.3
+B  vol obj 50% · umbral 5%   36.7%   0.99  -36.2%  35%        39%      8.9
+B  vol obj 60% · umbral 5%   41.6%   0.99  -40.5%  40%        44%      9.9
+B  vol obj 30% · umbral 10%  26.3%   1.02  -23.4%  23%        25%      3.6
+B  vol obj 40% · umbral 10%  32.7%   1.02  -29.5%  29%        32%      5.1
+B  vol obj 50% · umbral 10%  37.9%   1.00  -34.8%  36%        39%      6.5
+B  vol obj 60% · umbral 10%  40.9%   0.98  -41.3%  40%        44%      7.1
+C1 hedge eta=1               42.1%   0.89  -52.4%  52%        52%     20.3
+C1 hedge eta=3               39.7%   0.84  -59.4%  53%        50%     27.6
+C1 hedge eta=10              31.3%   0.72  -64.3%  55%        50%     31.3
+C2 peso ∝ Sharpe 365d        38.4%   0.82  -53.8%  55%        55%     18.1
+
+ETHUSDT · FUERA DE MUESTRA (desde 2022-07-01)
+                              CAGR Sharpe  Max DD  Vol Exposición Giro/año
+Comprar y mantener           10.7%   0.41  -67.6%  66%       100%      0.0
+A  conjunto pesos iguales    13.8%   0.41  -36.4%  37%        50%     14.1
+B  vol obj 30% · umbral 0%   13.2%   0.49  -19.4%  21%        28%      9.5
+B  vol obj 40% · umbral 0%   14.9%   0.49  -25.4%  27%        36%     11.9
+B  vol obj 50% · umbral 0%   14.7%   0.45  -30.0%  31%        42%     13.2
+B  vol obj 60% · umbral 0%   15.1%   0.45  -33.6%  35%        46%     13.8
+B  vol obj 30% · umbral 5%   13.4%   0.50  -19.6%  20%        27%      6.5
+B  vol obj 40% · umbral 5%   15.2%   0.50  -25.6%  27%        36%      8.8
+B  vol obj 50% · umbral 5%   15.5%   0.48  -30.0%  31%        42%     10.4
+B  vol obj 60% · umbral 5%   16.0%   0.48  -33.0%  34%        46%     11.0
+B  vol obj 30% · umbral 10%  13.3%   0.50  -19.8%  21%        28%      4.9
+B  vol obj 40% · umbral 10%  16.0%   0.52  -24.5%  27%        36%      6.5
+B  vol obj 50% · umbral 10%  17.9%   0.54  -26.5%  32%        42%      7.5
+B  vol obj 60% · umbral 10%  16.8%   0.49  -29.4%  35%        46%      8.0
+C1 hedge eta=1               15.7%   0.46  -37.7%  39%        50%     21.6
+C1 hedge eta=3               15.9%   0.45  -46.9%  42%        49%     28.9
+C1 hedge eta=10              11.3%   0.36  -50.7%  44%        48%     31.9
+C2 peso ∝ Sharpe 365d         9.7%   0.32  -37.4%  40%        52%     17.5

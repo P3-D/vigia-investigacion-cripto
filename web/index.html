@@ -1,0 +1,643 @@
+<meta charset="utf-8">
+<title>Laboratorio de Carry de Funding</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: banco de pruebas — panel de parámetros fijo a la izquierda, resultados a la derecha; una columna en móvil. */
+:root {
+  --bg: #f1f2ef;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #7d7b75;
+  --line: #e1e0d9;
+  --axis: #c3c2b7;
+  --accent: #1d5c57;
+  --accent-wash: rgba(29, 92, 87, 0.09);
+  --s1: #2a78d6;
+  --s2: #eb6834;
+  --crit: #d03b3b;
+  --crit-ink: #b42f2f;
+  --ring: rgba(11, 11, 11, 0.10);
+  --f-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111211; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #8f8d86;
+    --line: #2c2c2a; --axis: #383835; --accent: #6cbcb3; --accent-wash: rgba(108, 188, 179, 0.12);
+    --s1: #3987e5; --s2: #d95926; --crit: #e06464; --crit-ink: #f08080; --ring: rgba(255, 255, 255, 0.10);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111211; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #8f8d86;
+  --line: #2c2c2a; --axis: #383835; --accent: #6cbcb3; --accent-wash: rgba(108, 188, 179, 0.12);
+  --s1: #3987e5; --s2: #d95926; --crit: #e06464; --crit-ink: #f08080; --ring: rgba(255, 255, 255, 0.10);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-sans); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 24px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-weight: 600; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.15; }
+h2 { font-size: 1.05rem; }
+p { margin: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.lede { color: var(--ink-2); max-width: 70ch; }
+.num, td, .kpi-v { font-variant-numeric: tabular-nums; }
+code { font-family: var(--f-mono); font-size: 0.9em; }
+
+header { display: grid; gap: 10px; }
+.formula {
+  display: inline-flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline;
+  font-family: var(--f-mono); font-size: 13px; color: var(--ink-2);
+}
+.formula b { color: var(--ink); font-weight: 500; }
+
+/* Hallazgos */
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.finding { background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.finding .big { font-family: var(--f-mono); font-size: 1.25rem; font-weight: 500; }
+.finding p { color: var(--ink-2); font-size: 14px; }
+
+/* Banco de pruebas */
+.bench { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 900px) { .bench { grid-template-columns: minmax(0, 1fr); } }
+
+.panel {
+  background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 18px;
+  display: grid; gap: 18px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px);
+}
+@media (max-width: 900px) { .panel { position: static; } }
+.panel h2 { display: flex; justify-content: space-between; align-items: baseline; }
+.group { display: grid; gap: 10px; }
+.group-t { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+.field { display: grid; gap: 4px; }
+.field label, .field .lbl { font-size: 13px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 8px; }
+.field output { font-family: var(--f-mono); color: var(--ink); font-size: 13px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+input[type="number"], input[type="date"] {
+  width: 100%; min-width: 0; font: inherit; font-family: var(--f-mono); font-size: 13px; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px;
+}
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+input:focus-visible, button:focus-visible, .chart svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hint { font-size: 12px; color: var(--muted); }
+
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 6px; padding: 2px; background: var(--bg); }
+.seg button { font: inherit; font-size: 13px; border: 0; border-radius: 4px; padding: 6px 4px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--ring); font-weight: 500; }
+
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets button {
+  font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: transparent; color: var(--ink-2);
+}
+.presets button:hover { background: var(--accent-wash); color: var(--ink); }
+.reset { font: inherit; font-size: 12.5px; background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; }
+
+/* Resultados */
+.results { display: grid; gap: 20px; min-width: 0; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.kcard { background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 16px; display: grid; gap: 12px; }
+.khead { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.key { width: 14px; height: 3px; border-radius: 2px; flex: none; }
+.khead .sub { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: auto; font-family: var(--f-mono); }
+.hero { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.hero .kpi-v { font-family: var(--f-mono); font-size: 2rem; font-weight: 500; line-height: 1; }
+.hero .kpi-l { color: var(--ink-2); font-size: 13px; }
+.kgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
+.kgrid div { display: grid; gap: 1px; }
+.kgrid .l { font-size: 12px; color: var(--muted); }
+.kgrid .v { font-family: var(--f-mono); font-size: 14px; }
+.neg { color: var(--crit-ink); }
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-family: var(--f-mono); padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); }
+.pill.crit { border-color: var(--crit); color: var(--crit-ink); }
+.pill .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 16px 16px 10px; display: grid; gap: 10px; min-width: 0; }
+.card-h { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; justify-content: space-between; }
+.card-h p { color: var(--muted); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend .dash { width: 14px; border-top: 2px dashed var(--muted); }
+.legend .ring { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--crit); }
+
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font-family: var(--f-sans); font-size: 11px; fill: var(--muted); }
+.chart .dl { font-size: 12px; fill: var(--ink-2); font-weight: 500; }
+.tip {
+  position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--ring);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); border-radius: 6px; padding: 8px 10px; font-size: 12px;
+  display: grid; gap: 3px; min-width: 150px; z-index: 2;
+}
+.tip .d { color: var(--muted); font-family: var(--f-mono); font-size: 11px; }
+.tip .r { display: flex; align-items: center; gap: 8px; }
+.tip .r b { font-family: var(--f-mono); font-weight: 500; color: var(--ink); margin-right: auto; }
+.tip .r span { color: var(--ink-2); }
+.tip .warn { color: var(--crit-ink); }
+
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 500; color: var(--ink-2); font-size: 12.5px; }
+td { font-family: var(--f-mono); font-size: 13px; }
+thead th { border-bottom: 1px solid var(--axis); }
+.th-group { color: var(--muted); font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-2); font-size: 14px; }
+.notes pre { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; overflow-x: auto; font-family: var(--f-mono); font-size: 12.5px; color: var(--ink); }
+.loading { color: var(--muted); font-family: var(--f-mono); font-size: 13px; padding: 40px 0; text-align: center; }
+.stale { opacity: 0.55; transition: opacity 0.15s; }
+@media (prefers-reduced-motion: reduce) { .stale { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow" id="meta">Investigación · Binance USDⓈ-M · BTC y ETH</span>
+    <h1>Laboratorio de Carry de Funding</h1>
+    <p class="lede">Compras la moneda al contado y abres un corto del mismo tamaño en el perpetuo. El precio se cancela entre las dos patas y te queda el funding que pagan los largos apalancados. Ajusta los parámetros y mira cómo habría ido con los datos reales de cada 8 horas desde 2019.</p>
+    <div class="formula"><span><b>Capital</b> = spot + garantía</span><span><b>Nocional</b> = Capital × L ÷ (1 + L)</span><span><b>Ingreso</b> = cantidad × precio × tasa de funding</span></div>
+  </header>
+
+  <section class="findings" aria-label="Hallazgos con parámetros base">
+    <div class="finding"><span class="eyebrow">Compresión</span><span class="big" id="f-comp">—</span><p>Funding medio anualizado de BTC: el mejor año frente a los últimos 365 días. Cada vez más capital hace este mismo trade.</p></div>
+    <div class="finding"><span class="eyebrow">Apalancamiento</span><span class="big">2–3x</span><p>Por encima de 5x el corto se liquida en las subidas fuertes y las pérdidas superan al funding. Prueba 10x en el panel.</p></div>
+    <div class="finding"><span class="eyebrow">Filtro de entrada</span><span class="big">No mejora</span><p>Salir cuando el funding es bajo evita pagos negativos, pero las comisiones de entrar y salir cuestan más.</p></div>
+    <div class="finding"><span class="eyebrow">Fuera del modelo</span><span class="big">Exchange</span><p>El drawdown simulado es menor al 2 %. El riesgo real es la quiebra o el bloqueo del exchange, que no aparece en un backtest.</p></div>
+  </section>
+
+  <section class="bench">
+    <form class="panel" id="panel" autocomplete="off">
+      <h2>Parámetros <button type="button" class="reset" id="reset">Restablecer</button></h2>
+
+      <div class="group">
+        <span class="lbl hint">Escenarios rápidos</span>
+        <div class="presets">
+          <button type="button" data-preset="maker">Comisiones maker</button>
+          <button type="button" data-preset="2025">Solo desde 2025</button>
+          <button type="button" data-preset="5x">Corto a 5x</button>
+          <button type="button" data-preset="10x">Corto a 10x</button>
+          <button type="button" data-preset="filtro">Con filtro</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="group-t">Posición</span>
+        <div class="field">
+          <label for="apalancamiento">Apalancamiento del corto <output id="o-apal">3x</output></label>
+          <input type="range" id="apalancamiento" min="1" max="10" step="0.5" value="3">
+          <span class="hint" id="h-liq">Liquidación si el precio sube ~33 % sin rebalancear</span>
+        </div>
+        <div class="field">
+          <label for="banda">Rebalancear si el precio se mueve <output id="o-banda">±10 %</output></label>
+          <input type="range" id="banda" min="2" max="30" step="1" value="10">
+        </div>
+        <div class="row2">
+          <div class="field"><label for="capital">Capital USD</label><input type="number" id="capital" value="10000" min="100" step="100"></div>
+          <div class="field"><label for="rend_caja">Caja % anual</label><input type="number" id="rend_caja" value="0" min="0" max="20" step="0.25"></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="group-t">Cuándo estar dentro</span>
+        <div class="seg" role="group" aria-label="Modo">
+          <button type="button" id="m-siempre" aria-pressed="true">Siempre dentro</button>
+          <button type="button" id="m-filtro" aria-pressed="false">Filtro por funding</button>
+        </div>
+        <div class="group" id="filtro-box" hidden>
+          <div class="row3">
+            <div class="field"><label for="lookback">Días</label><input type="number" id="lookback" value="7" min="1" max="90" step="1"></div>
+            <div class="field"><label for="umbral_entrada">Entrar &gt; %</label><input type="number" id="umbral_entrada" value="5" step="1"></div>
+            <div class="field"><label for="umbral_salida">Salir &lt; %</label><input type="number" id="umbral_salida" value="0" step="1"></div>
+          </div>
+          <span class="hint">Promedio del funding anualizado de los últimos N días, calculado al cierre de cada día.</span>
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="group-t">Costes por operación</span>
+        <div class="row3">
+          <div class="field"><label for="fee_spot">Spot %</label><input type="number" id="fee_spot" value="0.1" min="0" step="0.005"></div>
+          <div class="field"><label for="fee_perp">Perp %</label><input type="number" id="fee_perp" value="0.05" min="0" step="0.005"></div>
+          <div class="field"><label for="slippage">Desliz. %</label><input type="number" id="slippage" value="0.02" min="0" step="0.005"></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="group-t">Periodo</span>
+        <div class="row2">
+          <div class="field"><label for="inicio">Desde</label><input type="date" id="inicio"></div>
+          <div class="field"><label for="fin">Hasta</label><input type="date" id="fin"></div>
+        </div>
+      </div>
+    </form>
+
+    <div class="results" id="results">
+      <div class="kpis" id="kpis"><div class="loading">Cargando 7 años de funding…</div></div>
+
+      <div class="card">
+        <div class="card-h">
+          <h2>Capital de la estrategia</h2>
+          <div class="legend" id="lg-eq"></div>
+        </div>
+        <div class="chart" id="ch-eq"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">
+          <h2>Funding anualizado, media de 30 días</h2>
+          <div class="legend" id="lg-fu"></div>
+        </div>
+        <div class="chart" id="ch-fu"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>Año por año</h2><p>Estrategia: retorno sobre el capital total. Funding bruto: sin costes, sobre el nocional.</p></div>
+        <div class="tbl"><table id="tbl-anual"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div class="card">
+      <h2>Supuestos del modelo</h2>
+      <ul>
+        <li>Resolución diaria. El funding de cada día suma sus 3 cobros de 8 h al precio de marca (antes de oct-2023, al cierre spot).</li>
+        <li>Margen aislado en el corto. La liquidación se revisa con el máximo del día; se pierde el margen restante y la cobertura se reabre a ese precio pagando comisiones.</li>
+        <li>Decisiones al cierre del día con datos hasta ese cierre, sin mirar al futuro.</li>
+        <li>No incluye: prima perp/spot al entrar y salir (±0,1 %), rendimiento de la garantía en USDT, riesgo de contraparte ni cambios de tramos de margen.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Reproducir en tu equipo</h2>
+      <pre>.venv\Scripts\python.exe descargar_datos.py
+.venv\Scripts\python.exe carry_backtest.py
+.venv\Scripts\python.exe exportar_web.py
+node web\test_paridad.js</pre>
+      <p class="hint">Este simulador usa el mismo motor que <code>carry_backtest.py</code>; la prueba de paridad compara ambos.</p>
+    </div>
+  </section>
+</div>
+
+<script src="carry_sim.js"></script>
+<script>
+(function () {
+  "use strict";
+  const SYMS = [
+    { id: "BTCUSDT", name: "BTC", color: "--s1" },
+    { id: "ETHUSDT", name: "ETH", color: "--s2" },
+  ];
+  const $ = (id) => document.getElementById(id);
+  const cssVar = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const pct = (x, d = 1) => (x == null || !isFinite(x)) ? "—" : (x * 100).toFixed(d).replace(".", ",") + " %";
+  const usd = (x) => Math.round(x).toLocaleString("es-ES") + " $";
+  const DEF_UI = { apalancamiento: 3, banda: 10, capital: 10000, rend_caja: 0, lookback: 7, umbral_entrada: 5,
+                   umbral_salida: 0, fee_spot: 0.1, fee_perp: 0.05, slippage: 0.02 };
+  let DATA = null, modo = "siempre";
+
+  /* ---------- parámetros ---------- */
+  function leer() {
+    const n = (id) => parseFloat($(id).value);
+    return {
+      apalancamiento: n("apalancamiento"), banda: n("banda") / 100, capital: n("capital") || 10000,
+      rend_caja: (n("rend_caja") || 0) / 100, modo, lookback: Math.max(1, Math.round(n("lookback") || 7)),
+      umbral_entrada: n("umbral_entrada") / 100, umbral_salida: n("umbral_salida") / 100,
+      fee_spot: n("fee_spot") / 100, fee_perp: n("fee_perp") / 100, slippage: n("slippage") / 100,
+      inicio: $("inicio").value || null, fin: $("fin").value || null,
+    };
+  }
+  function setModo(m) {
+    modo = m;
+    $("m-siempre").setAttribute("aria-pressed", String(m === "siempre"));
+    $("m-filtro").setAttribute("aria-pressed", String(m === "filtro"));
+    $("filtro-box").hidden = m !== "filtro";
+  }
+  function restablecer() {
+    for (const [k, v] of Object.entries(DEF_UI)) $(k).value = v;
+    $("inicio").value = ""; $("fin").value = "";
+    setModo("siempre");
+  }
+  const PRESETS = {
+    maker: () => { $("fee_spot").value = 0.075; $("fee_perp").value = 0.02; $("slippage").value = 0; },
+    "2025": () => { $("inicio").value = "2025-01-01"; },
+    "5x": () => { $("apalancamiento").value = 5; },
+    "10x": () => { $("apalancamiento").value = 10; },
+    filtro: () => { setModo("filtro"); },
+  };
+
+  /* ---------- gráfico de líneas SVG con crosshair ---------- */
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function niceTicks(lo, hi, n) {
+    const span = hi - lo || 1, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map((s) => s * mag).find((s) => span / s <= n) || raw;
+    const out = [];
+    for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10));
+    return { ticks: out, lo: Math.min(lo, out[0]), hi: Math.max(hi, out[out.length - 1]) };
+  }
+  function nearest(t, x) {
+    let a = 0, b = t.length - 1;
+    if (x <= t[0]) return 0;
+    if (x >= t[b]) return b;
+    while (b - a > 1) { const m = (a + b) >> 1; if (t[m] <= x) a = m; else b = m; }
+    return x - t[a] < t[b] - x ? a : b;
+  }
+
+  function lineChart(box, cfg) {
+    box.textContent = "";
+    const W = Math.max(300, box.clientWidth), H = W < 560 ? 220 : 270;
+    const m = { l: 52, r: 44, t: 10, b: 26 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    let t0 = Infinity, t1 = -Infinity, y0 = cfg.yMin != null ? cfg.yMin : Infinity, y1 = -Infinity;
+    for (const s of cfg.series) {
+      t0 = Math.min(t0, s.t[0]); t1 = Math.max(t1, s.t[s.t.length - 1]);
+      for (const v of s.y) if (isFinite(v)) { y0 = Math.min(y0, v); y1 = Math.max(y1, v); }
+    }
+    for (const r of cfg.refs || []) { y0 = Math.min(y0, r.y); y1 = Math.max(y1, r.y); }
+    const nt = niceTicks(y0, y1, W < 560 ? 4 : 5);
+    y0 = nt.lo; y1 = nt.hi;
+    const X = (t) => m.l + ((t - t0) / (t1 - t0)) * iw;
+    const Y = (v) => m.t + ih - ((v - y0) / (y1 - y0)) * ih;
+
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", tabindex: "0", "aria-label": cfg.label }, box);
+    const g = el("g", {}, svg);
+    for (const v of nt.ticks) {
+      el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: cssVar("--line"), "stroke-width": 1 }, g);
+      const tx = el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, g);
+      tx.textContent = cfg.fmt(v);
+    }
+    const y0d = new Date(t0).getUTCFullYear(), y1d = new Date(t1).getUTCFullYear();
+    const every = W < 560 ? 2 : 1;
+    for (let y = y0d + 1; y <= y1d; y += every) {
+      const t = Date.UTC(y, 0, 1);
+      if (t < t0 || t > t1) continue;
+      el("line", { x1: X(t), x2: X(t), y1: m.t + ih, y2: m.t + ih + 4, stroke: cssVar("--axis") }, g);
+      const tx = el("text", { x: X(t), y: H - 6, "text-anchor": "middle" }, g);
+      tx.textContent = y;
+    }
+    if (y0 < 0 && y1 > 0) el("line", { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), stroke: cssVar("--axis"), "stroke-width": 1 }, g);
+    el("line", { x1: m.l, x2: W - m.r, y1: m.t + ih, y2: m.t + ih, stroke: cssVar("--axis") }, g);
+    for (const r of cfg.refs || []) {
+      el("line", { x1: m.l, x2: W - m.r, y1: Y(r.y), y2: Y(r.y), stroke: cssVar("--muted"), "stroke-width": 1, "stroke-dasharray": "5 4" }, g);
+    }
+
+    const ends = [];
+    cfg.series.forEach((s) => {
+      let d = "", pen = false;
+      for (let i = 0; i < s.t.length; i++) {
+        if (!isFinite(s.y[i])) { pen = false; continue; }
+        d += (pen ? "L" : "M") + X(s.t[i]).toFixed(1) + " " + Y(s.y[i]).toFixed(1);
+        pen = true;
+      }
+      el("path", { d, fill: "none", stroke: cssVar(s.color), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+      const li = s.y.length - 1;
+      ends.push({ y: Y(s.y[li]), name: s.name, x: X(s.t[li]) });
+    });
+    ends.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+    for (const e of ends) { const tx = el("text", { x: e.x + 6, y: e.y + 4, class: "dl" }, svg); tx.textContent = e.name; }
+
+    for (const mk of cfg.markers || []) {
+      el("circle", { cx: X(mk.t), cy: Y(mk.y), r: 5, fill: cssVar("--surface"), stroke: cssVar("--crit"), "stroke-width": 2 }, svg);
+    }
+
+    const cross = el("line", { y1: m.t, y2: m.t + ih, stroke: cssVar("--axis"), "stroke-width": 1, visibility: "hidden" }, svg);
+    const dots = cfg.series.map((s) => el("circle", { r: 4, fill: cssVar(s.color), stroke: cssVar("--surface"), "stroke-width": 2, visibility: "hidden" }, svg));
+    const tip = document.createElement("div");
+    tip.className = "tip"; tip.hidden = true; box.appendChild(tip);
+    let cur = null;
+
+    function show(tq) {
+      cur = tq;
+      const px = X(tq);
+      cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
+      tip.textContent = "";
+      const dd = document.createElement("div"); dd.className = "d";
+      dd.textContent = new Date(tq).toISOString().slice(0, 10); tip.appendChild(dd);
+      cfg.series.forEach((s, k) => {
+        const i = nearest(s.t, tq);
+        const ok = Math.abs(s.t[i] - tq) < 2 * 86400000 && isFinite(s.y[i]);
+        dots[k].setAttribute("visibility", ok ? "visible" : "hidden");
+        if (ok) { dots[k].setAttribute("cx", X(s.t[i])); dots[k].setAttribute("cy", Y(s.y[i])); }
+        const r = document.createElement("div"); r.className = "r";
+        const key = document.createElement("i"); key.className = "key"; key.style.background = `var(${s.color})`;
+        const b = document.createElement("b"); b.textContent = ok ? cfg.fmtTip(s.y[i]) : "—";
+        const n = document.createElement("span"); n.textContent = s.name;
+        r.append(key, b, n); tip.appendChild(r);
+      });
+      for (const mk of cfg.markers || []) {
+        if (Math.abs(mk.t - tq) < 1.5 * 86400000) {
+          const w = document.createElement("div"); w.className = "warn"; w.textContent = mk.label; tip.appendChild(w);
+        }
+      }
+      tip.hidden = false;
+      const left = px + 14 + tip.offsetWidth > W ? px - tip.offsetWidth - 14 : px + 14;
+      tip.style.left = Math.max(0, left) / W * 100 + "%";
+      tip.style.top = "8px";
+    }
+    function hide() { cross.setAttribute("visibility", "hidden"); dots.forEach((d) => d.setAttribute("visibility", "hidden")); tip.hidden = true; }
+    svg.addEventListener("pointermove", (ev) => {
+      const r = svg.getBoundingClientRect();
+      const x = (ev.clientX - r.left) / r.width * W;
+      if (x < m.l || x > W - m.r) return hide();
+      show(t0 + (x - m.l) / iw * (t1 - t0));
+    });
+    svg.addEventListener("pointerleave", hide);
+    svg.addEventListener("blur", hide);
+    svg.addEventListener("keydown", (ev) => {
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      ev.preventDefault();
+      const step = (ev.shiftKey ? 30 : 7) * 86400000 * (ev.key === "ArrowLeft" ? -1 : 1);
+      show(Math.min(t1, Math.max(t0, (cur == null ? t1 : cur) + step)));
+    });
+  }
+
+  function legend(box, items) {
+    box.textContent = "";
+    for (const it of items) {
+      const s = document.createElement("span");
+      const k = document.createElement("i");
+      if (it.cls) k.className = it.cls; else { k.className = "key"; k.style.background = `var(${it.color})`; }
+      s.append(k, document.createTextNode(it.name));
+      box.appendChild(s);
+    }
+  }
+
+  /* ---------- render ---------- */
+  let ultimo = null;
+  function render() {
+    if (!DATA) return;
+    const p = leer();
+    $("o-apal").textContent = p.apalancamiento + "x";
+    $("o-banda").textContent = "±" + Math.round(p.banda * 100) + " %";
+    const subida = (1 + 1 / p.apalancamiento) / (1 + 0.004) - 1;
+    $("h-liq").textContent = `Liquidación si el precio sube ~${Math.round(subida * 100)} % sin rebalancear`;
+
+    let res;
+    try {
+      res = SYMS.map((s) => ({ s, r: CarrySim.simular(DATA.simbolos[s.id], p), d: DATA.simbolos[s.id] }));
+    } catch (e) {
+      $("kpis").textContent = "";
+      const msg = document.createElement("div"); msg.className = "loading";
+      msg.textContent = "El periodo elegido es demasiado corto. Amplía las fechas Desde y Hasta.";
+      $("kpis").appendChild(msg);
+      return;
+    }
+    ultimo = { res, p };
+    pintarKpis(res, p);
+    pintarGraficos(res);
+    pintarTabla(res);
+  }
+
+  function pintarKpis(res, p) {
+    const box = $("kpis"); box.textContent = "";
+    for (const { s, r, d } of res) {
+      const m = r.metricas;
+      const card = document.createElement("div"); card.className = "kcard";
+      const h = document.createElement("div"); h.className = "khead";
+      const key = document.createElement("i"); key.className = "key"; key.style.background = `var(${s.color})`;
+      const sub = document.createElement("span"); sub.className = "sub"; sub.textContent = `${m.desde} → ${m.hasta}`;
+      h.append(key, document.createTextNode(s.name), sub);
+
+      const hero = document.createElement("div"); hero.className = "hero";
+      const v = document.createElement("span"); v.className = "kpi-v" + (m.cagr < 0 ? " neg" : ""); v.textContent = pct(m.cagr);
+      const l = document.createElement("span"); l.className = "kpi-l"; l.textContent = "rentabilidad anual compuesta";
+      hero.append(v, l);
+      if (m.liquidaciones > 0) {
+        const pl = document.createElement("span"); pl.className = "pill crit";
+        const dot = document.createElement("i"); dot.className = "dot";
+        pl.append(dot, document.createTextNode(`${m.liquidaciones} liquidación${m.liquidaciones > 1 ? "es" : ""}`));
+        hero.appendChild(pl);
+      }
+
+      const grid = document.createElement("div"); grid.className = "kgrid";
+      const items = [
+        ["Retorno total", pct(m.retorno_total, 0), m.retorno_total < 0],
+        ["Caída máxima", pct(m.max_drawdown), m.max_drawdown < -0.05],
+        ["Capital final", usd(m.capital_final)],
+        ["Costes pagados", usd(m.costes)],
+        ["Funding pagado", usd(m.funding_pagado), m.funding_pagado < 0],
+        ["Tiempo dentro", pct(m.pct_tiempo_dentro, 0)],
+        ["Rebalanceos", m.rebalanceos.toLocaleString("es-ES")],
+        ["Entradas", m.entradas.toLocaleString("es-ES")],
+        ["Funding 90 días", pct(CarrySim.fundingReciente(d, 90))],
+      ];
+      for (const [lab, val, neg] of items) {
+        const c = document.createElement("div");
+        const a = document.createElement("span"); a.className = "l"; a.textContent = lab;
+        const b = document.createElement("span"); b.className = "v" + (neg ? " neg" : ""); b.textContent = val;
+        c.append(a, b); grid.appendChild(c);
+      }
+      card.append(h, hero, grid);
+      box.appendChild(card);
+    }
+  }
+
+  function pintarGraficos(res) {
+    const toT = (f) => f.map((x) => Date.parse(x + "T00:00:00Z"));
+    const eqSeries = res.map(({ s, r }) => ({ name: s.name, color: s.color, t: toT(r.fecha), y: r.equity }));
+    const markers = [];
+    res.forEach(({ s, r }) => {
+      for (const e of r.eventos) if (e.tipo === "liquidacion") {
+        const i = r.fecha.indexOf(e.fecha);
+        markers.push({ t: Date.parse(e.fecha + "T00:00:00Z"), y: r.equity[i], label: `${s.name}: liquidación a ${Math.round(e.precio).toLocaleString("es-ES")} $` });
+      }
+    });
+    const legEq = res.map(({ s }) => ({ name: s.name, color: s.color }));
+    if (markers.length) legEq.push({ name: "Liquidación", cls: "ring" });
+    legend($("lg-eq"), legEq);
+    lineChart($("ch-eq"), {
+      label: "Evolución del capital de la estrategia para BTC y ETH", series: eqSeries, markers,
+      fmt: (v) => v >= 1000 ? (v / 1000).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + "k" : String(Math.round(v)),
+      fmtTip: (v) => usd(v),
+    });
+
+    const p = ultimo.p;
+    const fuSeries = res.map(({ s, d }) => {
+      let a = 0, b = d.fecha.length;
+      if (p.inicio) while (a < b && d.fecha[a] < p.inicio) a++;
+      if (p.fin) while (b > a && d.fecha[b - 1] > p.fin) b--;
+      const mm = CarrySim.mediaMovil(d.fr.slice(a, b), 30).map((v) => v * 365);
+      return { name: s.name, color: s.color, t: toT(d.fecha.slice(a, b)), y: mm };
+    });
+    legend($("lg-fu"), [...res.map(({ s }) => ({ name: s.name, color: s.color })), { name: "Base 0,01 %/8 h ≈ 10,95 %", cls: "dash" }]);
+    lineChart($("ch-fu"), {
+      label: "Funding anualizado, media móvil de 30 días, BTC y ETH", series: fuSeries,
+      refs: [{ y: 0.1095 }], fmt: (v) => Math.round(v * 100) + " %", fmtTip: (v) => pct(v),
+    });
+  }
+
+  function pintarTabla(res) {
+    const tb = $("tbl-anual"); tb.textContent = "";
+    const thead = tb.createTHead();
+    const r0 = thead.insertRow();
+    const add = (row, txt, cls, span) => { const th = document.createElement("th"); th.textContent = txt; if (cls) th.className = cls; if (span) th.colSpan = span; row.appendChild(th); };
+    add(r0, ""); add(r0, "Estrategia", "th-group", 2); add(r0, "Funding bruto", "th-group", 2);
+    const r1 = thead.insertRow();
+    add(r1, "Año"); res.forEach(({ s }) => add(r1, s.name)); res.forEach(({ s }) => add(r1, s.name));
+    const fa = res.map(({ d }) => Object.fromEntries(CarrySim.fundingAnual(d).map((x) => [x.anio, x.funding])));
+    const ra = res.map(({ r }) => Object.fromEntries(r.anual.map((x) => [x.anio, x.retorno])));
+    const anios = [...new Set(res.flatMap(({ r }) => r.anual.map((x) => x.anio)))].sort();
+    const body = tb.createTBody();
+    for (const a of anios) {
+      const tr = body.insertRow();
+      const c0 = tr.insertCell(); c0.textContent = a;
+      for (const m of [...ra, ...fa]) {
+        const c = tr.insertCell(); const v = m[a];
+        c.textContent = pct(v); if (v < 0) c.className = "neg";
+      }
+    }
+  }
+
+  /* ---------- eventos ---------- */
+  let tmr = null;
+  function programar() { $("results").classList.add("stale"); clearTimeout(tmr); tmr = setTimeout(() => { render(); $("results").classList.remove("stale"); }, 60); }
+  $("panel").addEventListener("input", programar);
+  $("panel").addEventListener("submit", (e) => e.preventDefault());
+  $("m-siempre").addEventListener("click", () => { setModo("siempre"); programar(); });
+  $("m-filtro").addEventListener("click", () => { setModo("filtro"); programar(); });
+  $("reset").addEventListener("click", () => { restablecer(); programar(); });
+  document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => { restablecer(); PRESETS[b.dataset.preset](); programar(); }));
+  let rw = null;
+  if ("ResizeObserver" in window) new ResizeObserver(() => { clearTimeout(rw); rw = setTimeout(() => ultimo && pintarGraficos(ultimo.res), 120); }).observe($("ch-eq"));
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => ultimo && pintarGraficos(ultimo.res));
+  new MutationObserver(() => ultimo && pintarGraficos(ultimo.res)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  fetch("carry_data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => {
+    DATA = j;
+    const btc = j.simbolos.BTCUSDT;
+    const f0 = btc.fecha[0], f1 = btc.fecha[btc.fecha.length - 1];
+    for (const id of ["inicio", "fin"]) { $(id).min = f0; $(id).max = f1; }
+    $("meta").textContent = `Investigación · Binance USDⓈ-M · datos ${f0} → ${f1}`;
+    const fa = CarrySim.fundingAnual(btc);
+    const best = fa.reduce((a, b) => (b.funding > a.funding ? b : a));
+    $("f-comp").textContent = `${pct(best.funding, 0)} (${best.anio}) → ${pct(CarrySim.fundingReciente(btc, 365), 1)}`;
+    render();
+  }).catch(() => {
+    $("kpis").textContent = "";
+    const msg = document.createElement("div"); msg.className = "loading";
+    msg.textContent = "No se pudieron cargar los datos (carry_data.json). Vuelve a cargar la página.";
+    $("kpis").appendChild(msg);
+  });
+})();
+</script>

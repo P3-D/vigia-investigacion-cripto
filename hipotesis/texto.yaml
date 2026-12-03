@@ -1,0 +1,40 @@
+# Registro previo de hipótesis — Fase 3 (texto y eventos)
+# Escrito el 2026-12-02, ANTES de tener los datos de GDELT descargados y sin haber mirado ninguna relación
+# entre estos indicadores y los precios. Mismas reglas que la Fase 1: nada se ajusta después de ver resultados.
+# Familia para la corrección de Holm: H5–H7.
+
+fase: texto
+fecha_registro: "2026-12-02"
+periodos:
+  desarrollo: ["2019-01-01", "2025-05-31"]
+  reservado:  ["2025-06-01", "2026-12-01"]
+
+comun:
+  coste: 0.0015
+  umbral: 0.10
+  multiplicador: "0,5 mientras la condición se cumpla; si no, 1 (solo reduce exposición)"
+  decision: "al cierre diario (00:05 UTC); solo con datos cuyo conocido_en sea anterior"
+  cartera: "50 % BTC / 50 % ETH, cada uno con su conjunto de 20 señales y tamaño por volatilidad"
+
+criterios_para_quedarse:
+  C1: "Ratio retorno/|CVaR 5 %| de la cartera mejora >= 10 %"
+  C2: "p del bootstrap por bloques (30 días, emparejado) < 0,05 tras corrección de Holm sobre H5–H7"
+  C3: "El Sharpe de la cartera no cae más de 0,05"
+  C4: "La mejora del ratio tiene el mismo signo en BTC, en ETH y en el periodo de desarrollo"
+
+hipotesis:
+  H5:
+    nombre: Hackeo grande reciente
+    idea: "Un robo grande (exchange, puente, DeFi) dispara ventas forzadas y aversión al riesgo durante días"
+    indicador: "algún hackeo de DeFiLlama de 100 M USD o más conocido en los 7 días anteriores a la decisión"
+    nota: "La lista de DeFiLlama se compila después: se supone conocido el día siguiente al hackeo; los importes pueden haberse revisado."
+  H6:
+    nombre: Pico de noticias regulatorias
+    idea: "Una avalancha de noticias regulatorias (SEC, prohibiciones, demandas) precede a caídas (Auer y Claessens, BIS 2018)"
+    indicador: "cuota diaria GDELT de artículos cripto con términos regulatorios; z = (media 7 d − media 90 d) / desv. 90 d > 2"
+    nota: "Consulta fijada en contexto/gdelt.py (tema 'regulacion'); normalizada por los artículos cripto del día."
+  H7:
+    nombre: Pico de noticias de hackeos
+    idea: "Igual que H5, pero medido por la atención de los medios en vez de por una lista de eventos"
+    indicador: "cuota diaria GDELT de artículos cripto con términos de hackeo; z (7 d frente a 90 d) > 2"
+    nota: "Consulta fijada en contexto/gdelt.py (tema 'hackeo')."

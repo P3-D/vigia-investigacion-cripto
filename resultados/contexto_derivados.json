@@ -1,0 +1,699 @@
+{
+ "generado": "2026-12-03 01:40 UTC",
+ "registro": {
+  "fase": "derivados",
+  "fecha_registro": "2026-12-02",
+  "periodos": {
+   "desarrollo": [
+    "2019-01-01",
+    "2025-05-31"
+   ],
+   "reservado": [
+    "2025-06-01",
+    "2026-12-01"
+   ]
+  },
+  "comun": {
+   "zscore": {
+    "ventana": "expandente",
+    "minimo_dias": 365
+   },
+   "multiplicador": {
+    "si": "z > 1",
+    "entonces": 0.5,
+    "si_no": 1.0
+   },
+   "coste": 0.0015,
+   "umbral": 0.1,
+   "cartera": "50 % BTC / 50 % ETH, cada uno con su conjunto de 20 señales y tamaño por volatilidad"
+  },
+  "criterios_para_quedarse": {
+   "C1": "Ratio retorno/|CVaR 5 %| de la cartera mejora >= 10 %",
+   "C2": "p del bootstrap por bloques (30 días, emparejado) < 0,05 tras corrección de Holm sobre H1–H4",
+   "C3": "El Sharpe de la cartera no cae más de 0,05",
+   "C4": "La mejora del ratio tiene el mismo signo en BTC, en ETH y en el periodo de desarrollo"
+  },
+  "hipotesis": {
+   "H1": {
+    "nombre": "Funding alto",
+    "idea": "Apalancamiento largo saturado → más riesgo de caída (Christin et al. 2023, crypto carry)",
+    "indicador": "media de los cobros de funding de los últimos 30 días, anualizada",
+    "nota": "CONTAMINADA: ya se miró en la prueba preliminar del 2026-12-02 (2020–2026). Se incluye para el registro."
+   },
+   "H2": {
+    "nombre": "Acumulación de apalancamiento",
+    "idea": "Interés abierto que crece deprisa (en monedas, sin efecto precio) precede a liquidaciones en cascada",
+    "indicador": "cambio logarítmico a 30 días del interés abierto en monedas (Binance USDT-M)"
+   },
+   "H3": {
+    "nombre": "Prima de futuros trimestrales alta",
+    "idea": "Prima anualizada alta del trimestral sobre el contado = demanda apalancada de largos",
+    "indicador": "media de 7 días de (trimestral / contado − 1) × 365 / días al vencimiento"
+   },
+   "H4": {
+    "nombre": "Tamaño con volatilidad implícita",
+    "idea": "La volatilidad implícita anticipa la realizada mejor que la histórica de 30 días",
+    "regla": "escala = min(1, 0,40 / (DVOL / 100)) en lugar de min(1, 0,40 / vol. realizada 30 d)",
+    "nota": "No usa z-score ni multiplicador: sustituye el tamaño por volatilidad"
+   }
+  }
+ },
+ "hipotesis": {
+  "H1": {
+   "nombre": "Funding alto",
+   "inicio": "2020-11-26",
+   "desarrollo": {
+    "BTCUSDT": {
+     "base": {
+      "cagr": 0.35566870552326213,
+      "sharpe": 1.1850057903837865,
+      "ratio_cvar": 10.203172340908376,
+      "cvar5": -0.034002941860570776,
+      "maxdd": -0.30815389634789314,
+      "dias": 1648
+     },
+     "nuevo": {
+      "cagr": 0.33477084382628974,
+      "sharpe": 1.1850700234346423,
+      "ratio_cvar": 10.226259999106272,
+      "cvar5": -0.0319288232069046,
+      "maxdd": -0.30597832036479555,
+      "dias": 1648
+     },
+     "mejora_ratio": 0.023087658197896488,
+     "mejora_ratio_pct": 0.002262792142138905,
+     "p": 0.4852,
+     "dias_distinto": 0.08313106796116505,
+     "desde": "2020-11-26",
+     "hasta": "2025-05-31"
+    },
+    "ETHUSDT": {
+     "base": {
+      "cagr": 0.295255833084894,
+      "sharpe": 1.0127903426193274,
+      "ratio_cvar": 8.558989019587482,
+      "cvar5": -0.035434388622544936,
+      "maxdd": -0.3039581952799173,
+      "dias": 1648
+     },
+     "nuevo": {
+      "cagr": 0.2720203409067721,
+      "sharpe": 0.9723990852237359,
+      "ratio_cvar": 8.25467807606,
+      "cvar5": -0.034225715348009986,
+      "maxdd": -0.3039581952799172,
+      "dias": 1648
+     },
+     "mejora_ratio": -0.30431094352747934,
+     "mejora_ratio_pct": -0.03555454304603679,
+     "p": 0.7558,
+     "dias_distinto": 0.05521844660194175,
+     "desde": "2020-11-26",
+     "hasta": "2025-05-31"
+    },
+    "cartera": {
+     "base": {
+      "cagr": 0.33329089159991443,
+      "sharpe": 1.1872041544698309,
+      "ratio_cvar": 9.934013085236835,
+      "cvar5": -0.03272697617057484,
+      "maxdd": -0.3037820245166952,
+      "dias": 1648
+     },
+     "nuevo": {
+      "cagr": 0.31073417453015617,
+      "sharpe": 1.168046782051872,
+      "ratio_cvar": 9.789764860926589,
+      "cvar5": -0.031105686313815537,
+      "maxdd": -0.3037820245166949,
+      "dias": 1648
+     },
+     "mejora_ratio": -0.1442482243102461,
+     "mejora_ratio_pct": -0.014520639652127769,
+     "p": 0.588,
+     "dias_distinto": 0.0691747572815534,
+     "desde": "2020-11-26",
+     "hasta": "2025-05-31"
+    }
+   },
+   "reservado": {
+    "BTCUSDT": {
+     "base": {
+      "cagr": -0.04510549454960988,
+      "sharpe": -0.14320569786160173,
+      "ratio_cvar": -1.1296235894251545,
+      "cvar5": -0.0244472023982544,
+      "maxdd": -0.20636148386614406,
+      "dias": 549
+     },
+     "nuevo": {
+      "cagr": -0.04510549454960988,
+      "sharpe": -0.14320569786160173,
+      "ratio_cvar": -1.1296235894251545,
+      "cvar5": -0.0244472023982544,
+      "maxdd": -0.20636148386614406,
+      "dias": 549
+     },
+     "mejora_ratio": 0.0,
+     "mejora_ratio_pct": 0.0,
+     "p": 1.0,
+     "dias_distinto": 0.0,
+     "desde": "2025-06-01",
+     "hasta": "2026-12-01"
+    },
+    "ETHUSDT": {
+     "base": {
+      "cagr": 0.08171373519950276,
+      "sharpe": 0.4443926048126708,
+      "ratio_cvar": 3.540870148334117,
+      "cvar5": -0.030468903138120926,
+      "maxdd": -0.22518383207370296,
+      "dias": 549
+     },
+     "nuevo": {
+      "cagr": 0.08171373519950276,
+      "sharpe": 0.4443926048126708,
+      "ratio_cvar": 3.540870148334117,
+      "cvar5": -0.030468903138120926,
+      "maxdd": -0.22518383207370296,
+      "dias": 549
+     },
+     "mejora_ratio": 0.0,
+     "mejora_ratio_pct": 0.0,
+     "p": 1.0,
+     "dias_distinto": 0.0,
+     "desde": "2025-06-01",
+     "hasta": "2026-12-01"
+    },
+    "cartera": {
+     "base": {
+      "cagr": 0.019343996687027465,
+      "sharpe": 0.1958848037258996,
+      "ratio_cvar": 1.4964109444365923,
+      "cvar5": -0.026820938909919195,
+      "maxdd": -0.20409184295614924,
+      "dias": 549
+     },
+     "nuevo": {
+      "cagr": 0.019343996687027465,
+      "sharpe": 0.1958848037258996,
+      "ratio_cvar": 1.4964109444365923,
+      "cvar5": -0.026820938909919195,
+      "maxdd": -0.20409184295614924,
+      "dias": 549
+     },
+     "mejora_ratio": 0.0,
+     "mejora_ratio_pct": 0.0,
+     "p": 1.0,
+     "dias_distinto": 0.0,
+     "desde": "2025-06-01",
+     "hasta": "2026-12-01"
+    }
+   },
+   "criterios": {
+    "C1": false,
+    "C2": false,
+    "C3": true,
+    "C4": false
+   },
+   "decision": "DESCARTADA"
+  },
+  "H2": {
+   "nombre": "Acumulación de apalancamiento",
+   "inicio": "2022-12-31",
+   "desarrollo": {
+    "BTCUSDT": {
+     "base": {
+      "cagr": 0.5903351259116123,
+      "sharpe": 1.5942749817869217,
+      "ratio_cvar": 14.747672868981967,
+      "cvar5": -0.03498989232709315,
+      "maxdd": -0.21404811601640106,
+      "dias": 883
+     },
+     "nuevo": {
+      "cagr": 0.5886049616743452,
+      "sharpe": 1.594251505068684,
+      "ratio_cvar": 14.745531514814713,
+      "cvar5": -0.03490247913566419,
+      "maxdd": -0.20463563633922666,
+      "dias": 883
+     },
+     "mejora_ratio": -0.002141354167253695,
+     "mejora_ratio_pct": -0.0001451994620627568,
+     "p": 0.524,
+     "dias_distinto": 0.01698754246885617,
+     "desde": "2022-12-31",
+     "hasta": "2025-05-31"
+    },
+    "ETHUSDT": {
+     "base": {
+      "cagr": 0.23198037106174696,
+      "sharpe": 0.8426351521902766,
+      "ratio_cvar": 7.371480801928351,
+      "cvar5": -0.03435985712750833,
+      "maxdd": -0.2613658084168443,
+      "dias": 883
+     },
+     "nuevo": {
+      "cagr": 0.20929025282656388,
+      "sharpe": 0.8006583283896795,
+      "ratio_cvar": 6.855844605952617,
+      "cvar5": -0.033759203574031144,
+      "maxdd": -0.2819538963038445,
+      "dias": 883
+     },
+     "mejora_ratio": -0.5156361959757341,
+     "mejora_ratio_pct": -0.06995015110679602,
+     "p": 0.6818,
+     "dias_distinto": 0.08267270668176671,
+     "desde": "2022-12-31",
+     "hasta": "2025-05-31"
+    },
+    "cartera": {
+     "base": {
+      "cagr": 0.4091942640052839,
+      "sharpe": 1.3303014824015649,
+      "ratio_cvar": 11.80429450234553,
+      "cvar5": -0.03258570483735555,
+      "maxdd": -0.22479496214557648,
+      "dias": 883
+     },
+     "nuevo": {
+      "cagr": 0.39524499808667746,
+      "sharpe": 1.3172210672095184,
+      "ratio_cvar": 11.606181255720962,
+      "cvar5": -0.03214250421070259,
+      "maxdd": -0.23269688205198602,
+      "dias": 883
+     },
+     "mejora_ratio": -0.19811324662456897,
+     "mejora_ratio_pct": -0.016783150114155793,
+     "p": 0.6384,
+     "dias_distinto": 0.04983012457531144,
+     "desde": "2022-12-31",
+     "hasta": "2025-05-31"
+    }
+   },
+   "reservado": {
+    "BTCUSDT": {
+     "base": {
+      "cagr": -0.04510549454960988,
+      "sharpe": -0.14320569786160173,
+      "ratio_cvar": -1.1296235894251545,
+      "cvar5": -0.0244472023982544,
+      "maxdd": -0.20636148386614406,
+      "dias": 549
+     },
+     "nuevo": {
+      "cagr": -0.039883140113649795,
+      "sharpe": -0.11844761038692148,
+      "ratio_cvar": -0.938632048850436,
+      "cvar5": -0.02405915601742416,
+      "maxdd": -0.21595659466658745,
+      "dias": 549
+     },
+     "mejora_ratio": 0.19099154057471823,
+     "mejora_ratio_pct": 0.16907538259882698,
+     "p": 0.4282,
+     "dias_distinto": 0.056466302367941715,
+     "desde": "2025-06-01",
+     "hasta": "2026-12-01"
+    },
+    "ETHUSDT": {
+     "base": {
+      "cagr": 0.08171373519950276,
+      "sharpe": 0.4443926048126708,
+      "ratio_cvar": 3.540870148334117,
+      "cvar5": -0.030468903138120926,
+      "maxdd": -0.22518383207370296,
+      "dias": 549
+     },
+     "nuevo": {
+      "cagr": 0.08983651082443966,
+      "sharpe": 0.4767379185317784,
+      "ratio_cvar": 3.809393499001578,
+      "cvar5": -0.030184238430469166,
+      "maxdd": -0.2257053921375589,
+      "dias": 549
+     },
+     "mejora_ratio": 0.26852335066746047,
+     "mejora_ratio_pct": 0.07583541316639171,
+     "p": 0.2508,
+     "dias_distinto": 0.04735883424408015,
+     "desde": "2025-06-01",
+     "hasta": "2026-12-01"
+    },
+    "cartera": {
+     "base": {
+      "cagr": 0.019343996687027465,
+      "sharpe": 0.1958848037258996,
+      "ratio_cvar": 1.4964109444365923,
+      "cvar5": -0.026820938909919195,
+      "maxdd": -0.20409184295614924,
+      "dias": 549
+     },
+     "nuevo": {
+      "cagr": 0.026002916553288014,
+      "sharpe": 0.22790458936735047,
+      "ratio_cvar": 1.759612395961991,
+      "cvar5": -0.02625605131992137,
+      "maxdd": -0.2091923702866093,
+      "dias": 549
+     },
+     "mejora_ratio": 0.26320145152539864,
+     "mejora_ratio_pct": 0.175888483376801,
+     "p": 0.2648,
+     "dias_distinto": 0.05191256830601093,
+     "desde": "2025-06-01",
+     "hasta": "2026-12-01"
+    }
+   },
+   "criterios": {
+    "C1": true,
+    "C2": false,
+    "C3": true,
+    "C4": false
+   },
+   "decision": "DESCARTADA"
+  },
+  "H3": {
+   "nombre": "Prima de futuros trimestrales alta",
+   "inicio": "2022-02-10",
+   "desarrollo": {
+    "BTCUSDT": {
+     "base": {
+      "cagr": 0.3389771780355679,
+      "sharpe": 1.1805532214723684,
+      "ratio_cvar": 10.395164885187947,
+      "cvar5": -0.03182780198009148,
+      "maxdd": -0.2140481160164015,
+      "dias": 1207
+     },
+     "nuevo": {
+      "cagr": 0.3464728108498205,
+      "sharpe": 1.222470563630466,
+      "ratio_cvar": 10.93371834502512,
+      "cvar5": -0.030604805475696533,
+      "maxdd": -0.1884108775641835,
+      "dias": 1207
+     },
+     "mejora_ratio": 0.5385534598371731,
+     "mejora_ratio_pct": 0.05180807286708429,
+     "p": 0.1114,
+     "dias_distinto": 0.030654515327257662,
+     "desde": "2022-02-10",
+     "hasta": "2025-05-31"
+    },
+    "ETHUSDT": {
+     "base": {
+      "cagr": 0.11083748113520331,
+      "sharpe": 0.5269501739639879,
+      "ratio_cvar": 4.375382660604505,
+      "cvar5": -0.03200854467844212,
+      "maxdd": -0.2613658084168441,
+      "dias": 1207
+     },
+     "nuevo": {
+      "cagr": 0.12795450607687253,
+      "sharpe": 0.6047936754444071,
+      "ratio_cvar": 5.152157367957241,
+      "cvar5": -0.02937221674742536,
+      "maxdd": -0.22718670762363014,
+      "dias": 1207
+     },
+     "mejora_ratio": 0.776774707352736,
+     "mejora_ratio_pct": 0.17753297656608083,
+     "p": 0.1068,
+     "dias_distinto": 0.04722452361226181,
+     "desde": "2022-02-10",
+     "hasta": "2025-05-31"
+    },
+    "cartera": {
+     "base": {
+      "cagr": 0.22583837174239285,
+      "sharpe": 0.9306907786603408,
+      "ratio_cvar": 7.8211092205207375,
+      "cvar5": -0.03010473755166721,
+      "maxdd": -0.22479496214557615,
+      "dias": 1207
+     },
+     "nuevo": {
+      "cagr": 0.23853050270065057,
+      "sharpe": 1.0048786559817715,
+      "ratio_cvar": 8.619286730692396,
+      "cvar5": -0.02818995476003825,
+      "maxdd": -0.1961353021557798,
+      "dias": 1207
+     },
+     "mejora_ratio": 0.7981775101716595,
+     "mejora_ratio_pct": 0.10205425952592898,
+     "p": 0.0606,
+     "dias_distinto": 0.03893951946975974,
+     "desde": "2022-02-10",
+     "hasta": "2025-05-31"
+    }
+   },
+   "reservado": {
+    "BTCUSDT": {
+     "base": {
+      "cagr": -0.04510549454960988,
+      "sharpe": -0.14320569786160173,
+      "ratio_cvar": -1.1296235894251545,
+      "cvar5": -0.0244472023982544,
+      "maxdd": -0.20636148386614406,
+      "dias": 549
+     },
+     "nuevo": {
+      "cagr": -0.04510549454960988,
+      "sharpe": -0.14320569786160173,
+      "ratio_cvar": -1.1296235894251545,
+      "cvar5": -0.0244472023982544,
+      "maxdd": -0.20636148386614406,
+      "dias": 549
+     },
+     "mejora_ratio": 0.0,
+     "mejora_ratio_pct": 0.0,
+     "p": 1.0,
+     "dias_distinto": 0.0,
+     "desde": "2025-06-01",
+     "hasta": "2026-12-01"
+    },
+    "ETHUSDT": {
+     "base": {
+      "cagr": 0.08171373519950276,
+      "sharpe": 0.4443926048126708,
+      "ratio_cvar": 3.540870148334117,
+      "cvar5": -0.030468903138120926,
+      "maxdd": -0.22518383207370296,
+      "dias": 549
+     },
+     "nuevo": {
+      "cagr": 0.08171373519950276,
+      "sharpe": 0.4443926048126708,
+      "ratio_cvar": 3.540870148334117,
+      "cvar5": -0.030468903138120926,
+      "maxdd": -0.22518383207370296,
+      "dias": 549
+     },
+     "mejora_ratio": 0.0,
+     "mejora_ratio_pct": 0.0,
+     "p": 1.0,
+     "dias_distinto": 0.0,
+     "desde": "2025-06-01",
+     "hasta": "2026-12-01"
+    },
+    "cartera": {
+     "base": {
+      "cagr": 0.019343996687027465,
+      "sharpe": 0.1958848037258996,
+      "ratio_cvar": 1.4964109444365923,
+      "cvar5": -0.026820938909919195,
+      "maxdd": -0.20409184295614924,
+      "dias": 549
+     },
+     "nuevo": {
+      "cagr": 0.019343996687027465,
+      "sharpe": 0.1958848037258996,
+      "ratio_cvar": 1.4964109444365923,
+      "cvar5": -0.026820938909919195,
+      "maxdd": -0.20409184295614924,
+      "dias": 549
+     },
+     "mejora_ratio": 0.0,
+     "mejora_ratio_pct": 0.0,
+     "p": 1.0,
+     "dias_distinto": 0.0,
+     "desde": "2025-06-01",
+     "hasta": "2026-12-01"
+    }
+   },
+   "criterios": {
+    "C1": false,
+    "C2": false,
+    "C3": true,
+    "C4": false
+   },
+   "decision": "DESCARTADA"
+  },
+  "H4": {
+   "nombre": "Tamaño con volatilidad implícita",
+   "inicio": "2021-03-25",
+   "desarrollo": {
+    "BTCUSDT": {
+     "base": {
+      "cagr": 0.2286138150968795,
+      "sharpe": 0.8786271951490477,
+      "ratio_cvar": 7.441023699153951,
+      "cvar5": -0.032827921473113544,
+      "maxdd": -0.30815389634789414,
+      "dias": 1529
+     },
+     "nuevo": {
+      "cagr": 0.22048065036707376,
+      "sharpe": 0.9800876479485084,
+      "ratio_cvar": 8.456728097507856,
+      "cvar5": -0.02667594465010158,
+      "maxdd": -0.24087046994531303,
+      "dias": 1529
+     },
+     "mejora_ratio": 1.015704398353905,
+     "mejora_ratio_pct": 0.13650062671744898,
+     "p": 0.1254,
+     "dias_distinto": 0.8855461085676913,
+     "desde": "2021-03-25",
+     "hasta": "2025-05-31"
+    },
+    "ETHUSDT": {
+     "base": {
+      "cagr": 0.18949569948985578,
+      "sharpe": 0.7488951306315801,
+      "ratio_cvar": 6.251539732437209,
+      "cvar5": -0.03425753799166737,
+      "maxdd": -0.30395819527991685,
+      "dias": 1529
+     },
+     "nuevo": {
+      "cagr": 0.19641306614887033,
+      "sharpe": 0.8566782937982654,
+      "ratio_cvar": 7.178780864366476,
+      "cvar5": -0.02910830914624673,
+      "maxdd": -0.21356772220186504,
+      "dias": 1529
+     },
+     "mejora_ratio": 0.927241131929267,
+     "mejora_ratio_pct": 0.1483220409074766,
+     "p": 0.1494,
+     "dias_distinto": 0.8659254414650098,
+     "desde": "2021-03-25",
+     "hasta": "2025-05-31"
+    },
+    "cartera": {
+     "base": {
+      "cagr": 0.21565768045072242,
+      "sharpe": 0.8786616887919545,
+      "ratio_cvar": 7.266281670133722,
+      "cvar5": -0.031545412246409096,
+      "maxdd": -0.3037820245166961,
+      "dias": 1529
+     },
+     "nuevo": {
+      "cagr": 0.21330303695136865,
+      "sharpe": 0.9922781102075425,
+      "ratio_cvar": 8.23512072054811,
+      "cvar5": -0.02638415380231944,
+      "maxdd": -0.2213495989798988,
+      "dias": 1529
+     },
+     "mejora_ratio": 0.9688390504143882,
+     "mejora_ratio_pct": 0.1333335389951321,
+     "p": 0.0918,
+     "dias_distinto": 0.8757357750163506,
+     "desde": "2021-03-25",
+     "hasta": "2025-05-31"
+    }
+   },
+   "reservado": {
+    "BTCUSDT": {
+     "base": {
+      "cagr": -0.04510549454960988,
+      "sharpe": -0.14320569786160173,
+      "ratio_cvar": -1.1296235894251545,
+      "cvar5": -0.0244472023982544,
+      "maxdd": -0.20636148386614406,
+      "dias": 549
+     },
+     "nuevo": {
+      "cagr": -0.03799644051312767,
+      "sharpe": -0.10508481353056909,
+      "ratio_cvar": -0.8299359703369125,
+      "cvar5": -0.024393136395487548,
+      "maxdd": -0.21203224869192616,
+      "dias": 549
+     },
+     "mejora_ratio": 0.29968761908824204,
+     "mejora_ratio_pct": 0.26529865513940604,
+     "p": 0.2638,
+     "dias_distinto": 0.41894353369763204,
+     "desde": "2025-06-01",
+     "hasta": "2026-12-01"
+    },
+    "ETHUSDT": {
+     "base": {
+      "cagr": 0.08171373519950276,
+      "sharpe": 0.4443926048126708,
+      "ratio_cvar": 3.540870148334117,
+      "cvar5": -0.030468903138120926,
+      "maxdd": -0.22518383207370296,
+      "dias": 549
+     },
+     "nuevo": {
+      "cagr": 0.06689468294263756,
+      "sharpe": 0.40096482235346625,
+      "ratio_cvar": 3.230503586354904,
+      "cvar5": -0.02770867206250041,
+      "maxdd": -0.22662330192710778,
+      "dias": 549
+     },
+     "mejora_ratio": -0.31036656197921264,
+     "mejora_ratio_pct": -0.08765262463104773,
+     "p": 0.6274,
+     "dias_distinto": 0.8652094717668488,
+     "desde": "2025-06-01",
+     "hasta": "2026-12-01"
+    },
+    "cartera": {
+     "base": {
+      "cagr": 0.019343996687027465,
+      "sharpe": 0.1958848037258996,
+      "ratio_cvar": 1.4964109444365923,
+      "cvar5": -0.026820938909919195,
+      "maxdd": -0.20409184295614924,
+      "dias": 549
+     },
+     "nuevo": {
+      "cagr": 0.015572128493861248,
+      "sharpe": 0.1766055290696287,
+      "ratio_cvar": 1.3583909439677224,
+      "cvar5": -0.025496424079788273,
+      "maxdd": -0.20974732285706987,
+      "dias": 549
+     },
+     "mejora_ratio": -0.13802000046886986,
+     "mejora_ratio_pct": -0.0922340223332403,
+     "p": 0.6046,
+     "dias_distinto": 0.6420765027322404,
+     "desde": "2025-06-01",
+     "hasta": "2026-12-01"
+    }
+   },
+   "criterios": {
+    "C1": false,
+    "C2": false,
+    "C3": true,
+    "C4": false
+   },
+   "decision": "DESCARTADA"
+  }
+ }
+}

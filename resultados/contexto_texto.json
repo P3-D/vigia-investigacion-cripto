@@ -1,0 +1,227 @@
+{
+ "generado": "2026-12-03 19:36 UTC",
+ "registro": {
+  "fase": "texto",
+  "fecha_registro": "2026-12-02",
+  "periodos": {
+   "desarrollo": [
+    "2019-01-01",
+    "2025-05-31"
+   ],
+   "reservado": [
+    "2025-06-01",
+    "2026-12-01"
+   ]
+  },
+  "comun": {
+   "coste": 0.0015,
+   "umbral": 0.1,
+   "multiplicador": "0,5 mientras la condición se cumpla; si no, 1 (solo reduce exposición)",
+   "decision": "al cierre diario (00:05 UTC); solo con datos cuyo conocido_en sea anterior",
+   "cartera": "50 % BTC / 50 % ETH, cada uno con su conjunto de 20 señales y tamaño por volatilidad"
+  },
+  "criterios_para_quedarse": {
+   "C1": "Ratio retorno/|CVaR 5 %| de la cartera mejora >= 10 %",
+   "C2": "p del bootstrap por bloques (30 días, emparejado) < 0,05 tras corrección de Holm sobre H5–H7",
+   "C3": "El Sharpe de la cartera no cae más de 0,05",
+   "C4": "La mejora del ratio tiene el mismo signo en BTC, en ETH y en el periodo de desarrollo"
+  },
+  "hipotesis": {
+   "H5": {
+    "nombre": "Hackeo grande reciente",
+    "idea": "Un robo grande (exchange, puente, DeFi) dispara ventas forzadas y aversión al riesgo durante días",
+    "indicador": "algún hackeo de DeFiLlama de 100 M USD o más conocido en los 7 días anteriores a la decisión",
+    "nota": "La lista de DeFiLlama se compila después: se supone conocido el día siguiente al hackeo; los importes pueden haberse revisado."
+   },
+   "H6": {
+    "nombre": "Pico de noticias regulatorias",
+    "idea": "Una avalancha de noticias regulatorias (SEC, prohibiciones, demandas) precede a caídas (Auer y Claessens, BIS 2018)",
+    "indicador": "cuota diaria GDELT de artículos cripto con términos regulatorios; z = (media 7 d − media 90 d) / desv. 90 d > 2",
+    "nota": "Consulta fijada en contexto/gdelt.py (tema 'regulacion'); normalizada por los artículos cripto del día."
+   },
+   "H7": {
+    "nombre": "Pico de noticias de hackeos",
+    "idea": "Igual que H5, pero medido por la atención de los medios en vez de por una lista de eventos",
+    "indicador": "cuota diaria GDELT de artículos cripto con términos de hackeo; z (7 d frente a 90 d) > 2",
+    "nota": "Consulta fijada en contexto/gdelt.py (tema 'hackeo')."
+   }
+  }
+ },
+ "hipotesis": {
+  "H5": {
+   "nombre": "Hackeo grande reciente",
+   "inicio": "2018-08-18",
+   "desarrollo": {
+    "BTCUSDT": {
+     "base": {
+      "cagr": 0.4699932875488717,
+      "sharpe": 1.4179409223480561,
+      "ratio_cvar": 12.251512649466681,
+      "cvar5": -0.0352045890222136,
+      "maxdd": -0.3081538963478947,
+      "dias": 2343
+     },
+     "nuevo": {
+      "cagr": 0.4370041110296028,
+      "sharpe": 1.3712710541495983,
+      "ratio_cvar": 11.821089067001541,
+      "cvar5": -0.03436475989961764,
+      "maxdd": -0.33637676290337504,
+      "dias": 2343
+     },
+     "mejora_ratio": -0.43042358246514567,
+     "mejora_ratio_pct": -0.035132280786885704,
+     "p": 0.753,
+     "dias_distinto": 0.0776781903542467,
+     "desde": "2019-01-01",
+     "hasta": "2025-05-31"
+    },
+    "ETHUSDT": {
+     "base": {
+      "cagr": 0.3850559537486391,
+      "sharpe": 1.2118809126543537,
+      "ratio_cvar": 10.171893462898009,
+      "cvar5": -0.03666081415504355,
+      "maxdd": -0.3039581952799171,
+      "dias": 2343
+     },
+     "nuevo": {
+      "cagr": 0.36983885456833754,
+      "sharpe": 1.2049876939446038,
+      "ratio_cvar": 10.007077691491315,
+      "cvar5": -0.03586426784440085,
+      "maxdd": -0.3128379401317365,
+      "dias": 2343
+     },
+     "mejora_ratio": -0.1648157714066958,
+     "mejora_ratio_pct": -0.016203057179851658,
+     "p": 0.5774,
+     "dias_distinto": 0.07725138711054204,
+     "desde": "2019-01-01",
+     "hasta": "2025-05-31"
+    },
+    "cartera": {
+     "base": {
+      "cagr": 0.43637028166616565,
+      "sharpe": 1.4225788546973321,
+      "ratio_cvar": 11.731978557536985,
+      "cvar5": -0.034274669001013336,
+      "maxdd": -0.3037820245166961,
+      "dias": 2343
+     },
+     "nuevo": {
+      "cagr": 0.4117461438803727,
+      "sharpe": 1.3933213303352536,
+      "ratio_cvar": 11.380955213304974,
+      "cvar5": -0.03361428754734057,
+      "maxdd": -0.3122812876840436,
+      "dias": 2343
+     },
+     "mejora_ratio": -0.351023344232015,
+     "mejora_ratio_pct": -0.029920216995837128,
+     "p": 0.6874,
+     "dias_distinto": 0.07746478873239437,
+     "desde": "2019-01-01",
+     "hasta": "2025-05-31"
+    }
+   },
+   "reservado": {
+    "BTCUSDT": {
+     "base": {
+      "cagr": -0.04510549454960988,
+      "sharpe": -0.14320569786160173,
+      "ratio_cvar": -1.1296235894251545,
+      "cvar5": -0.0244472023982544,
+      "maxdd": -0.20636148386614406,
+      "dias": 549
+     },
+     "nuevo": {
+      "cagr": -0.027262227736368327,
+      "sharpe": -0.05718785162609984,
+      "ratio_cvar": -0.4536049638871438,
+      "cvar5": -0.023328908683207493,
+      "maxdd": -0.20901800126678016,
+      "dias": 549
+     },
+     "mejora_ratio": 0.6760186255380108,
+     "mejora_ratio_pct": 0.5984459176193592,
+     "p": 0.1358,
+     "dias_distinto": 0.0947176684881603,
+     "desde": "2025-06-01",
+     "hasta": "2026-12-01"
+    },
+    "ETHUSDT": {
+     "base": {
+      "cagr": 0.08171373519950276,
+      "sharpe": 0.4443926048126708,
+      "ratio_cvar": 3.540870148334117,
+      "cvar5": -0.030468903138120926,
+      "maxdd": -0.22518383207370296,
+      "dias": 549
+     },
+     "nuevo": {
+      "cagr": 0.06632065366676732,
+      "sharpe": 0.38930120622061304,
+      "ratio_cvar": 3.127069278739019,
+      "cvar5": -0.02941183288125796,
+      "maxdd": -0.23904126286189875,
+      "dias": 549
+     },
+     "mejora_ratio": -0.4138008695950979,
+     "mejora_ratio_pct": -0.11686417526205527,
+     "p": 0.799,
+     "dias_distinto": 0.10200364298724955,
+     "desde": "2025-06-01",
+     "hasta": "2026-12-01"
+    },
+    "cartera": {
+     "base": {
+      "cagr": 0.019343996687027465,
+      "sharpe": 0.1958848037258996,
+      "ratio_cvar": 1.4964109444365923,
+      "cvar5": -0.026820938909919195,
+      "maxdd": -0.20409184295614924,
+      "dias": 549
+     },
+     "nuevo": {
+      "cagr": 0.021392335385105543,
+      "sharpe": 0.20579194405671195,
+      "ratio_cvar": 1.5808575888151146,
+      "cvar5": -0.02574258770349424,
+      "maxdd": -0.21212696712443135,
+      "dias": 549
+     },
+     "mejora_ratio": 0.084446644378523,
+     "mejora_ratio_pct": 0.056432789864630184,
+     "p": 0.505,
+     "dias_distinto": 0.09836065573770492,
+     "desde": "2025-06-01",
+     "hasta": "2026-12-01"
+    }
+   },
+   "criterios": {
+    "C1": false,
+    "C2": false,
+    "C3": true,
+    "C4": false
+   },
+   "decision": "DESCARTADA"
+  },
+  "H6": {
+   "nombre": "Pico de noticias regulatorias",
+   "inicio": null,
+   "desarrollo": {},
+   "reservado": {},
+   "criterios": {},
+   "decision": "SIN DATOS SUFICIENTES"
+  },
+  "H7": {
+   "nombre": "Pico de noticias de hackeos",
+   "inicio": null,
+   "desarrollo": {},
+   "reservado": {},
+   "criterios": {},
+   "decision": "SIN DATOS SUFICIENTES"
+  }
+ }
+}

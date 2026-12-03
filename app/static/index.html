@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigía de Tendencia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/static/estilos.css">
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <div><b>Vigía de Tendencia</b><span class="modo">Modo papel · sin órdenes reales</span></div>
+  </div>
+  <div class="tickers" id="tickers"></div>
+  <div class="status">
+    <span class="pill" id="conexion"><i class="dot"></i><span>Conectando…</span></span>
+    <span class="cierre">Cierre diario en <b id="cuenta">--:--:--</b> <small>00:00 UTC</small></span>
+  </div>
+</header>
+
+<div class="arranque" id="arranque">
+  <div class="spinner" aria-hidden="true"></div>
+  <p id="arranque-msg">Conectando con el motor…</p>
+</div>
+
+<main class="layout" id="principal" hidden>
+  <section class="card chart-card">
+    <div class="toolbar">
+      <div class="seg" id="sel-simbolo" role="group" aria-label="Activo">
+        <button type="button" data-v="BTCUSDT" aria-pressed="true">BTC</button>
+        <button type="button" data-v="ETHUSDT" aria-pressed="false">ETH</button>
+      </div>
+      <div class="seg" id="sel-intervalo" role="group" aria-label="Intervalo">
+        <button type="button" data-v="1m" aria-pressed="false">1m</button>
+        <button type="button" data-v="5m" aria-pressed="false">5m</button>
+        <button type="button" data-v="15m" aria-pressed="false">15m</button>
+        <button type="button" data-v="1h" aria-pressed="false">1h</button>
+        <button type="button" data-v="4h" aria-pressed="false">4h</button>
+        <button type="button" data-v="1d" aria-pressed="true">1D</button>
+        <button type="button" data-v="1w" aria-pressed="false">1S</button>
+      </div>
+      <label class="tog"><input type="checkbox" id="ver-medias" checked> Medias 50 / 200</label>
+      <label class="tog"><input type="checkbox" id="ver-ops" checked> Operaciones de la estrategia</label>
+      <span class="live" id="vela-live" title="Actualización directa desde Binance"></span>
+    </div>
+    <div class="leyenda" id="leyenda"></div>
+    <div class="chart" id="grafico"></div>
+    <p class="nota">Hora UTC. Arrastra hacia la izquierda para cargar más historia. Las flechas marcan las operaciones en papel de la estrategia (simulación desde 2018 y en vivo).</p>
+  </section>
+
+  <aside class="senales" id="senales"></aside>
+
+  <section class="card cartera">
+    <div class="card-h">
+      <h2>Cartera en papel</h2>
+      <div class="seg chico" id="sel-curva" role="group" aria-label="Periodo">
+        <button type="button" data-v="vivo" aria-pressed="true">En vivo</button>
+        <button type="button" data-v="sim" aria-pressed="false">Simulación desde 2018</button>
+      </div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="leyenda-c" id="leyenda-c"></div>
+    <div class="chart chico" id="grafico-cartera"></div>
+    <p class="nota" id="nota-cartera"></p>
+  </section>
+
+  <section class="card prediccion">
+    <div class="card-h">
+      <h2>Predicción y acierto</h2>
+      <div class="seg chico" id="sel-predictor" role="group" aria-label="Predictor">
+        <button type="button" data-v="postura" aria-pressed="true">Postura de la estrategia</button>
+        <button type="button" data-v="estadistica" aria-pressed="false">Probabilidad estadística</button>
+      </div>
+    </div>
+    <p class="nota" id="pred-explica"></p>
+    <div class="pred-activos" id="pred-activos"></div>
+    <p class="nota">Cada predicción se puntúa cuando vence su plazo (al cierre de las 00:00 UTC). Las columnas agrupan las predicciones por la fecha en que se resolvieron. Verde: acertó más que la referencia ingenua «siempre sube» en esas mismas fechas. Pasa el cursor por una celda para ver el detalle. Global incluye la historia desde 2018, calculada sin mirar al futuro.</p>
+  </section>
+
+  <section class="card aprendizaje">
+    <div class="card-h"><h2>Aprendizaje del retador</h2></div>
+    <p class="nota">El retador pondera las 20 señales según su resultado acumulado y se reentrena en cada cierre diario. Opera solo en paralelo: las decisiones las toma el campeón (pesos iguales), que fue más robusto fuera de muestra.</p>
+    <div class="pesos" id="pesos"></div>
+  </section>
+
+  <section class="card ops">
+    <div class="card-h"><h2>Operaciones en papel</h2><span class="nota" id="ops-n"></span></div>
+    <div class="tbl"><table id="tabla-ops"></table></div>
+  </section>
+
+  <section class="card registro">
+    <div class="card-h"><h2>Registro</h2></div>
+    <ul id="eventos"></ul>
+  </section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

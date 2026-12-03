@@ -1,0 +1,597 @@
+<meta charset="utf-8">
+<title>Laboratorio de Tendencia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: banco de pruebas — parámetros a la izquierda, veredicto arriba y gráficos debajo; una columna en móvil. */
+:root {
+  --bg: #f1f2ef; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #7d7b75;
+  --line: #e1e0d9; --axis: #c3c2b7; --accent: #1d5c57; --accent-wash: rgba(29, 92, 87, 0.09);
+  --s1: #2a78d6; --s1-soft: #b7d3f6; --s2: #eb6834; --good: #006300; --good-ring: #0ca30c;
+  --warn: #8a6100; --warn-ring: #fab219; --crit-ink: #b42f2f; --crit: #d03b3b; --ring: rgba(11, 11, 11, 0.10);
+  --f-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111211; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #8f8d86;
+    --line: #2c2c2a; --axis: #383835; --accent: #6cbcb3; --accent-wash: rgba(108, 188, 179, 0.12);
+    --s1: #3987e5; --s1-soft: #184f95; --s2: #d95926; --good: #0ca30c; --good-ring: #0ca30c;
+    --warn: #fab219; --warn-ring: #fab219; --crit-ink: #f08080; --crit: #e06464; --ring: rgba(255, 255, 255, 0.10);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111211; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #8f8d86;
+  --line: #2c2c2a; --axis: #383835; --accent: #6cbcb3; --accent-wash: rgba(108, 188, 179, 0.12);
+  --s1: #3987e5; --s1-soft: #184f95; --s2: #d95926; --good: #0ca30c; --good-ring: #0ca30c;
+  --warn: #fab219; --warn-ring: #fab219; --crit-ink: #f08080; --crit: #e06464; --ring: rgba(255, 255, 255, 0.10);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-sans); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 24px; }
+h1, h2 { margin: 0; text-wrap: balance; font-weight: 600; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.6rem, 3vw, 2.1rem); line-height: 1.15; }
+h2 { font-size: 1.05rem; }
+p { margin: 0; }
+code { font-family: var(--f-mono); font-size: 0.9em; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.lede { color: var(--ink-2); max-width: 72ch; }
+header { display: grid; gap: 10px; }
+
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.finding { background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; }
+.finding .big { font-family: var(--f-mono); font-size: 1.2rem; font-weight: 500; }
+.finding p { color: var(--ink-2); font-size: 14px; }
+
+.bench { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 900px) { .bench { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 18px; display: grid; gap: 18px;
+         position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); }
+@media (max-width: 900px) { .panel { position: static; } }
+.panel h2 { display: flex; justify-content: space-between; align-items: baseline; }
+.group { display: grid; gap: 10px; }
+.group-t { font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+.field { display: grid; gap: 4px; }
+.field label { font-size: 13px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 8px; }
+.field output { font-family: var(--f-mono); color: var(--ink); font-size: 13px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+input[type="number"], input[type="date"] { width: 100%; min-width: 0; font: inherit; font-family: var(--f-mono); font-size: 13px; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; margin: 2px 0 0; flex: none; }
+.check { display: flex; gap: 8px; font-size: 13px; color: var(--ink-2); align-items: flex-start; }
+input:focus-visible, button:focus-visible, .chart svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hint { font-size: 12px; color: var(--muted); }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--line); border-radius: 6px; padding: 2px; background: var(--bg); }
+.seg.wrap2 { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+.seg button { font: inherit; font-size: 13px; border: 0; border-radius: 4px; padding: 6px 4px; background: transparent; color: var(--ink-2); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--ring); font-weight: 500; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets button { font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--ink-2); }
+.presets button:hover { background: var(--accent-wash); color: var(--ink); }
+.reset { font: inherit; font-size: 12.5px; background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; }
+
+.results { display: grid; gap: 20px; min-width: 0; }
+.verdict { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.tile { background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.tile .l { font-size: 12.5px; color: var(--ink-2); }
+.tile .v { font-family: var(--f-mono); font-size: 1.75rem; font-weight: 500; line-height: 1.05; }
+.tile .vs { font-size: 12.5px; color: var(--muted); font-family: var(--f-mono); white-space: nowrap; }
+.tile .vs b { font-weight: 500; color: var(--ink-2); }
+.neg { color: var(--crit-ink); }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); width: fit-content; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.pill.good { border-color: var(--good-ring); color: var(--good); } .pill.good .dot { background: var(--good-ring); }
+.pill.warn { border-color: var(--warn-ring); color: var(--warn); } .pill.warn .dot { background: var(--warn-ring); }
+.pill.none { color: var(--ink-2); } .pill.none .dot { background: var(--axis); }
+.facts { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13px; color: var(--ink-2); padding: 0 2px; }
+.facts b { font-family: var(--f-mono); font-weight: 500; color: var(--ink); }
+
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 8px; padding: 16px 16px 10px; display: grid; gap: 10px; min-width: 0; }
+.card-h { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; justify-content: space-between; }
+.card-h p { color: var(--muted); font-size: 13px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key { width: 14px; height: 3px; border-radius: 2px; flex: none; display: inline-block; }
+.legend .dash { width: 14px; border-top: 2px dashed var(--s2); }
+.legend .box { width: 10px; height: 10px; border-radius: 2px; background: var(--s1); }
+.legend .box.soft { background: var(--s1-soft); }
+.legend .strip { width: 14px; height: 8px; border-radius: 2px; background: var(--s1); opacity: 0.55; }
+
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font-family: var(--f-sans); font-size: 11px; fill: var(--muted); }
+.chart .dl { font-size: 12px; fill: var(--ink-2); font-weight: 500; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--ring); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  border-radius: 6px; padding: 8px 10px; font-size: 12px; display: grid; gap: 3px; min-width: 160px; z-index: 2; }
+.tip .d { color: var(--muted); font-family: var(--f-mono); font-size: 11px; }
+.tip .r { display: flex; align-items: center; gap: 8px; }
+.tip .r b { font-family: var(--f-mono); font-weight: 500; color: var(--ink); margin-right: auto; }
+.tip .r span { color: var(--ink-2); }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 1100px) { .two { grid-template-columns: minmax(0, 1fr); } }
+
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 500; color: var(--ink-2); font-size: 12.5px; border-bottom-color: var(--axis); }
+td { font-family: var(--f-mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--ink-2); font-size: 14px; }
+.notes pre { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; overflow-x: auto; font-family: var(--f-mono); font-size: 12.5px; color: var(--ink); }
+.loading { color: var(--muted); font-family: var(--f-mono); font-size: 13px; padding: 40px 0; text-align: center; grid-column: 1 / -1; }
+.stale { opacity: 0.55; transition: opacity 0.15s; }
+@media (prefers-reduced-motion: reduce) { .stale { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow" id="meta">Investigación · Binance spot · BTC y ETH diario</span>
+    <h1>Laboratorio de Tendencia</h1>
+    <p class="lede">Reglas simples que deciden cada día al cierre si tener la moneda o tener dólares. No predicen el precio: siguen la dirección que ya tiene. Mientras estás fuera, el dinero rinde lo que pagaban las letras del Tesoro de EE. UU. ese mes.</p>
+  </header>
+
+  <section class="findings" aria-label="Hallazgos de la investigación">
+    <div class="finding"><span class="eyebrow">Lo que sí hace</span><span class="big">−77 % → −47 %</span><p>Caída máxima de BTC desde 2018 con la señal de conjunto. En ETH, de −79 % a −54 %. El beneficio que se repite en todos los periodos es caer menos.</p></div>
+    <div class="finding"><span class="eyebrow">Lo que no hace</span><span class="big">Elegir el mejor</span><p>La mejor regla de BTC hasta 2022 (cruce 30/50) tuvo después un Sharpe de 0,35, peor que comprar y mantener (0,68). El ranking de parámetros casi no se repite.</p></div>
+    <div class="finding"><span class="eyebrow">Contra el azar</span><span class="big">p ≈ 0,02–0,06</span><p>El conjunto supera a 1.000 calendarios aleatorios con la misma exposición. La SMA 200 sola en BTC no lo consigue (p = 0,14).</p></div>
+    <div class="finding"><span class="eyebrow">Rentabilidad</span><span class="big">Parecida</span><p>Desde 2023, BTC con el conjunto rinde 35,7 % anual frente a 38,5 % comprando y manteniendo. Lo que mejora es el riesgo, no la ganancia.</p></div>
+  </section>
+
+  <section class="bench">
+    <form class="panel" id="panel" autocomplete="off">
+      <h2>Parámetros <button type="button" class="reset" id="reset">Restablecer</button></h2>
+      <div class="group">
+        <span class="hint">Escenarios rápidos</span>
+        <div class="presets">
+          <button type="button" data-preset="sma200">SMA 200 clásica</button>
+          <button type="button" data-preset="mejor">Mejor a posteriori</button>
+          <button type="button" data-preset="cartera">Cartera con conjunto</button>
+          <button type="button" data-preset="2023">Desde 2023</button>
+          <button type="button" data-preset="caro">Coste 0,5 % y retraso</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="group-t">Activo</span>
+        <div class="seg" role="group" aria-label="Activo">
+          <button type="button" data-activo="BTCUSDT" aria-pressed="true">BTC</button>
+          <button type="button" data-activo="ETHUSDT" aria-pressed="false">ETH</button>
+          <button type="button" data-activo="cartera" aria-pressed="false">50/50</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="group-t">Regla</span>
+        <div class="seg wrap2" role="group" aria-label="Regla">
+          <button type="button" data-regla="conjunto" aria-pressed="true">Conjunto</button>
+          <button type="button" data-regla="sma" aria-pressed="false">Precio &gt; media</button>
+          <button type="button" data-regla="cruce" aria-pressed="false">Cruce de medias</button>
+          <button type="button" data-regla="mom" aria-pressed="false">Momentum</button>
+        </div>
+        <div class="group" data-box="conjunto">
+          <span class="hint">20 señales a la vez: precio sobre su media de 20 a 300 días y retorno positivo de 20 a 365 días. La exposición es la fracción de señales compradas, así que no hay que elegir parámetro.</span>
+        </div>
+        <div class="group" data-box="sma" hidden>
+          <div class="field"><label for="n">Media de <output id="o-n">200 días</output></label><input type="range" id="n" min="10" max="300" step="5" value="200"></div>
+          <div class="field"><label for="banda">Banda de tolerancia <output id="o-banda">0 %</output></label><input type="range" id="banda" min="0" max="10" step="0.5" value="0">
+            <span class="hint">Entra solo si el precio supera la media en ese %, y sale solo si cae ese % por debajo. Reduce entradas y salidas en falso.</span></div>
+        </div>
+        <div class="group" data-box="cruce" hidden>
+          <div class="field"><label for="f">Media rápida <output id="o-f">50 días</output></label><input type="range" id="f" min="5" max="150" step="5" value="50"></div>
+          <div class="field"><label for="s">Media lenta <output id="o-s">200 días</output></label><input type="range" id="s" min="20" max="300" step="10" value="200"></div>
+        </div>
+        <div class="group" data-box="mom" hidden>
+          <div class="field"><label for="L">Retorno de los últimos <output id="o-L">90 días</output></label><input type="range" id="L" min="10" max="365" step="5" value="90"></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="group-t">Ejecución y caja</span>
+        <div class="row2">
+          <div class="field"><label for="coste">Coste % por cambio</label><input type="number" id="coste" value="0.15" min="0" max="2" step="0.05"></div>
+          <div class="field"><label for="retraso">Retraso (días)</label><input type="number" id="retraso" value="0" min="0" max="5" step="1"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="caja" checked> La caja rinde lo que pagaban las letras del Tesoro</label>
+      </div>
+
+      <div class="group">
+        <span class="group-t">Periodo</span>
+        <div class="row2">
+          <div class="field"><label for="inicio">Desde</label><input type="date" id="inicio" value="2018-09-01" min="2018-01-01"></div>
+          <div class="field"><label for="fin">Hasta</label><input type="date" id="fin"></div>
+        </div>
+        <span class="hint">Cada regla necesita historia previa; hasta tenerla, está en caja.</span>
+      </div>
+    </form>
+
+    <div class="results" id="results">
+      <div class="verdict" id="verdict"><div class="loading">Cargando 9 años de precios diarios…</div></div>
+      <div class="facts" id="facts"></div>
+
+      <div class="card">
+        <div class="card-h"><h2>Capital con 10.000 USD (escala logarítmica)</h2><div class="legend" id="lg-eq"></div></div>
+        <div class="chart" id="ch-eq"></div>
+      </div>
+
+      <div class="two">
+        <div class="card">
+          <div class="card-h"><h2>Caída desde máximos</h2><div class="legend" id="lg-dd"></div></div>
+          <div class="chart" id="ch-dd"></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2 id="rob-t">Robustez: Sharpe según el parámetro</h2><div class="legend" id="lg-rob"></div></div>
+          <div class="chart" id="ch-rob"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>Año por año</h2><p>El primer y el último año pueden estar incompletos.</p></div>
+        <div class="tbl"><table id="tbl"></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div class="card">
+      <h2>Supuestos del modelo</h2>
+      <ul>
+        <li>Velas diarias de Binance spot (BTCUSDT, ETHUSDT) desde agosto de 2017. Cierre a las 00:00 UTC.</li>
+        <li>La señal usa el cierre del día y se opera a ese cierre; el rendimiento del día siguiente usa esa posición. Con retraso, se opera N días después.</li>
+        <li>Solo comprado o en caja: sin apalancamiento ni cortos. La cartera 50/50 se rebalancea cada día.</li>
+        <li>Coste por cambio de posición: comisión más deslizamiento. No incluye impuestos ni el riesgo del exchange.</li>
+        <li>Prueba contra el azar: 500 desplazamientos del calendario de posiciones. Mantienen la exposición, las operaciones y la duración de cada tramo, pero rompen su relación con el precio.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>Reproducir en tu equipo</h2>
+      <pre>.venv\Scripts\python.exe descargar_datos.py
+.venv\Scripts\python.exe tendencia_backtest.py
+.venv\Scripts\python.exe exportar_tendencia_web.py
+node web\test_paridad_tendencia.js</pre>
+      <p class="hint">Este simulador usa el mismo motor que <code>tendencia_backtest.py</code>; la prueba de paridad compara ambos.</p>
+    </div>
+  </section>
+</div>
+
+<script src="tendencia_sim.js"></script>
+<script>
+(function () {
+  "use strict";
+  const T = window.TendenciaSim;
+  const $ = (id) => document.getElementById(id);
+  const cssVar = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const pct = (x, d = 1) => (x == null || !isFinite(x)) ? "—" : (x * 100).toFixed(d).replace(".", ",") + " %";
+  const dec = (x) => (x == null || !isFinite(x)) ? "—" : x.toFixed(2).replace(".", ",");
+  const usd = (x) => Math.round(x).toLocaleString("es-ES") + " $";
+  const NOMBRE = { BTCUSDT: "BTC", ETHUSDT: "ETH", cartera: "Cartera 50/50" };
+  const DEF = { n: 200, banda: 0, f: 50, s: 200, L: 90, coste: 0.15, retraso: 0, inicio: "2018-09-01", fin: "" };
+  let DATA = null, activo = "BTCUSDT", regla = "conjunto", ultimo = null;
+
+  /* ---------- estado ---------- */
+  function setSeg(attr, val) {
+    document.querySelectorAll(`[data-${attr}]`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset[attr] === val)));
+  }
+  function setActivo(a) { activo = a; setSeg("activo", a); }
+  function setRegla(r) {
+    regla = r; setSeg("regla", r);
+    document.querySelectorAll("[data-box]").forEach((b) => (b.hidden = b.dataset.box !== r));
+  }
+  function restablecer() {
+    for (const [k, v] of Object.entries(DEF)) $(k).value = v;
+    $("caja").checked = true;
+    setActivo("BTCUSDT"); setRegla("conjunto");
+  }
+  const PRESETS = {
+    sma200: () => { setRegla("sma"); $("n").value = 200; },
+    mejor: () => { setRegla("sma"); $("n").value = 125; },
+    cartera: () => { setActivo("cartera"); setRegla("conjunto"); },
+    "2023": () => { $("inicio").value = "2023-01-01"; },
+    caro: () => { $("coste").value = 0.5; $("retraso").value = 1; },
+  };
+  function leerRegla() {
+    const v = (id) => parseFloat($(id).value);
+    if (regla === "sma") return { tipo: "sma", n: v("n"), banda: v("banda") / 100 };
+    if (regla === "cruce") { let f = v("f"), s = v("s"); if (f >= s) s = f + 10; return { tipo: "cruce", f, s }; }
+    if (regla === "mom") return { tipo: "mom", L: v("L") };
+    return { tipo: "conjunto" };
+  }
+  function leerP() {
+    return { coste: Math.max(0, parseFloat($("coste").value) || 0) / 100, retraso: Math.max(0, Math.round(parseFloat($("retraso").value) || 0)),
+             inicio: $("inicio").value || "2018-09-01", fin: $("fin").value || null, sinCaja: !$("caja").checked };
+  }
+  function nombreRegla(r) {
+    if (r.tipo === "sma") return `Precio > media ${r.n}` + (r.banda ? ` (banda ${pct(r.banda, 1)})` : "");
+    if (r.tipo === "cruce") return `Cruce ${r.f}/${r.s}`;
+    if (r.tipo === "mom") return `Momentum ${r.L} días`;
+    return "Conjunto de 20 señales";
+  }
+
+  /* ---------- gráficos SVG ---------- */
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function niceTicks(lo, hi, n) {
+    const span = hi - lo || 1, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map((s) => s * mag).find((s) => span / s <= n) || raw;
+    const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10));
+    return { ticks: out, lo: Math.min(lo, out[0]), hi: Math.max(hi, out[out.length - 1]) };
+  }
+  function logTicks(lo, hi) {
+    const out = [];
+    for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++)
+      for (const m of [1, 2, 5]) { const v = m * Math.pow(10, e); if (v >= lo && v <= hi) out.push(v); }
+    return out;
+  }
+  const kfmt = (v) => v >= 1e6 ? (v / 1e6).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + "M" : v >= 1000 ? (v / 1000).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + "k" : String(Math.round(v));
+
+  function nearest(t, x) { let a = 0, b = t.length - 1; if (x <= t[0]) return 0; if (x >= t[b]) return b;
+    while (b - a > 1) { const m = (a + b) >> 1; if (t[m] <= x) a = m; else b = m; } return x - t[a] < t[b] - x ? a : b; }
+
+  function lineChart(box, cfg) {
+    box.textContent = "";
+    const W = Math.max(300, box.clientWidth), H = cfg.height || (W < 560 ? 220 : 280);
+    const stripH = cfg.strip ? 10 : 0;
+    const m = { l: 52, r: cfg.endLabels ? 86 : 16, t: 10, b: 26 + stripH + (stripH ? 6 : 0) };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const t = cfg.t, t0 = t[0], t1 = t[t.length - 1];
+    let y0 = Infinity, y1 = -Infinity;
+    for (const s of cfg.series) for (const v of s.y) if (isFinite(v)) { y0 = Math.min(y0, v); y1 = Math.max(y1, v); }
+    if (cfg.yMax0) y1 = 0;
+    let ticks, Y;
+    if (cfg.log) {
+      y0 = y0 * 0.92; y1 = y1 * 1.08;
+      ticks = logTicks(y0, y1);
+      const l0 = Math.log(y0), l1 = Math.log(y1);
+      Y = (v) => m.t + ih - ((Math.log(v) - l0) / (l1 - l0)) * ih;
+    } else {
+      const nt = niceTicks(y0, y1, W < 560 ? 4 : 5); ticks = nt.ticks; y0 = nt.lo; y1 = nt.hi;
+      Y = (v) => m.t + ih - ((v - y0) / (y1 - y0)) * ih;
+    }
+    const X = (x) => m.l + ((x - t0) / (t1 - t0)) * iw;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", tabindex: "0", "aria-label": cfg.label }, box);
+    for (const v of ticks) {
+      el("line", { x1: m.l, x2: m.l + iw, y1: Y(v), y2: Y(v), stroke: cssVar("--line") }, svg);
+      el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, svg).textContent = cfg.fmt(v);
+    }
+    const ya = new Date(t0).getUTCFullYear(), yb = new Date(t1).getUTCFullYear(), every = W < 560 ? 2 : 1;
+    for (let y = ya + 1; y <= yb; y += every) {
+      const x = Date.UTC(y, 0, 1); if (x < t0 || x > t1) continue;
+      el("line", { x1: X(x), x2: X(x), y1: m.t + ih, y2: m.t + ih + 4, stroke: cssVar("--axis") }, svg);
+      el("text", { x: X(x), y: H - 6, "text-anchor": "middle" }, svg).textContent = y;
+    }
+    el("line", { x1: m.l, x2: m.l + iw, y1: m.t + ih, y2: m.t + ih, stroke: cssVar("--axis") }, svg);
+    if (cfg.strip) {
+      const g = el("g", {}, svg), yS = m.t + ih + 22;
+      let i = 0;
+      while (i < t.length) {
+        let j = i; while (j + 1 < t.length && Math.abs(cfg.strip[j + 1] - cfg.strip[i]) < 1e-9) j++;
+        const w = cfg.strip[i] || 0;
+        if (w > 0) el("rect", { x: X(t[i]), y: yS, width: Math.max(0.6, X(t[Math.min(j + 1, t.length - 1)]) - X(t[i])), height: stripH, fill: cssVar("--s1"), "fill-opacity": (0.15 + 0.6 * w).toFixed(2) }, g);
+        i = j + 1;
+      }
+    }
+    const ends = [];
+    cfg.series.forEach((s) => {
+      let d = "";
+      for (let i = 0; i < t.length; i++) if (isFinite(s.y[i])) d += (d ? "L" : "M") + X(t[i]).toFixed(1) + " " + Y(s.y[i]).toFixed(1);
+      el("path", { d, fill: "none", stroke: cssVar(s.color), "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+      if (cfg.endLabels) ends.push({ y: Y(s.y[s.y.length - 1]), txt: s.short || s.name });
+    });
+    ends.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+    for (const e of ends) el("text", { x: m.l + iw + 6, y: e.y + 4, class: "dl" }, svg).textContent = e.txt;
+
+    const cross = el("line", { y1: m.t, y2: m.t + ih, stroke: cssVar("--axis"), visibility: "hidden" }, svg);
+    const dots = cfg.series.map((s) => el("circle", { r: 4, fill: cssVar(s.color), stroke: cssVar("--surface"), "stroke-width": 2, visibility: "hidden" }, svg));
+    const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; box.appendChild(tip);
+    let cur = null;
+    function show(i) {
+      cur = i; const px = X(t[i]);
+      cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
+      tip.textContent = "";
+      const dd = document.createElement("div"); dd.className = "d"; dd.textContent = new Date(t[i]).toISOString().slice(0, 10); tip.appendChild(dd);
+      cfg.series.forEach((s, k) => {
+        dots[k].setAttribute("cx", px); dots[k].setAttribute("cy", Y(s.y[i])); dots[k].setAttribute("visibility", "visible");
+        const r = document.createElement("div"); r.className = "r";
+        const key = document.createElement("i"); key.className = "key"; key.style.background = `var(${s.color})`;
+        const b = document.createElement("b"); b.textContent = cfg.fmtTip(s.y[i]);
+        const n = document.createElement("span"); n.textContent = s.name;
+        r.append(key, b, n); tip.appendChild(r);
+      });
+      if (cfg.strip) { const r = document.createElement("div"); r.className = "r"; const b = document.createElement("b"); b.textContent = pct(cfg.strip[i] || 0, 0);
+        const n = document.createElement("span"); n.textContent = "invertido"; r.append(b, n); tip.appendChild(r); }
+      tip.hidden = false;
+      const left = px + 14 + tip.offsetWidth > W ? px - tip.offsetWidth - 14 : px + 14;
+      tip.style.left = Math.max(0, left) / W * 100 + "%"; tip.style.top = "8px";
+    }
+    const hide = () => { cross.setAttribute("visibility", "hidden"); dots.forEach((d) => d.setAttribute("visibility", "hidden")); tip.hidden = true; };
+    svg.addEventListener("pointermove", (ev) => { const r = svg.getBoundingClientRect(); const x = (ev.clientX - r.left) / r.width * W;
+      if (x < m.l || x > m.l + iw) return hide(); show(nearest(t, t0 + (x - m.l) / iw * (t1 - t0))); });
+    svg.addEventListener("pointerleave", hide); svg.addEventListener("blur", hide);
+    svg.addEventListener("keydown", (ev) => { if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return; ev.preventDefault();
+      const st = (ev.shiftKey ? 30 : 7) * (ev.key === "ArrowLeft" ? -1 : 1); show(Math.min(t.length - 1, Math.max(0, (cur == null ? t.length - 1 : cur) + st))); });
+  }
+
+  function barChart(box, cfg) {
+    box.textContent = "";
+    const W = Math.max(300, box.clientWidth), H = W < 560 ? 220 : 250;
+    const m = { l: 40, r: 10, t: 12, b: 34 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b, n = cfg.items.length;
+    let lo = Math.min(0, cfg.ref, ...cfg.items.map((x) => x.v)), hi = Math.max(cfg.ref, ...cfg.items.map((x) => x.v));
+    const nt = niceTicks(lo, hi, 4); lo = nt.lo; hi = nt.hi;
+    const Y = (v) => m.t + ih - ((v - lo) / (hi - lo)) * ih;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": cfg.label }, box);
+    for (const v of nt.ticks) { el("line", { x1: m.l, x2: m.l + iw, y1: Y(v), y2: Y(v), stroke: cssVar("--line") }, svg);
+      el("text", { x: m.l - 6, y: Y(v) + 4, "text-anchor": "end" }, svg).textContent = dec(v); }
+    const band = iw / n, bw = Math.max(2, band - 2);
+    const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; box.appendChild(tip);
+    const labelEvery = Math.ceil(n / Math.floor(iw / 34));
+    cfg.items.forEach((it, i) => {
+      const x = m.l + i * band + 1, y = Y(Math.max(0, it.v)), h = Math.abs(Y(it.v) - Y(0));
+      const r = el("rect", { x, y, width: bw, height: Math.max(1, h), rx: Math.min(3, bw / 2), fill: cssVar(it.sel ? "--s1" : "--s1-soft") }, svg);
+      if (i % labelEvery === 0 || it.sel) {
+        const tx = el("text", { x: x + bw / 2, y: m.t + ih + 14, "text-anchor": "middle" }, svg); tx.textContent = it.l;
+        if (it.sel) tx.setAttribute("style", `fill:${cssVar("--ink")};font-weight:600`);
+      }
+      const hit = el("rect", { x: m.l + i * band, y: m.t, width: band, height: ih, fill: "transparent" }, svg);
+      hit.addEventListener("pointerenter", () => { r.setAttribute("opacity", "0.8");
+        tip.textContent = ""; const d = document.createElement("div"); d.className = "d"; d.textContent = it.full;
+        const rr = document.createElement("div"); rr.className = "r"; const b = document.createElement("b"); b.textContent = dec(it.v);
+        const s = document.createElement("span"); s.textContent = "Sharpe"; rr.append(b, s); tip.append(d, rr); tip.hidden = false;
+        const px = x + bw / 2, left = px + 12 + tip.offsetWidth > W ? px - tip.offsetWidth - 12 : px + 12;
+        tip.style.left = Math.max(0, left) / W * 100 + "%"; tip.style.top = "8px"; });
+      hit.addEventListener("pointerleave", () => { r.removeAttribute("opacity"); tip.hidden = true; });
+    });
+    el("line", { x1: m.l, x2: m.l + iw, y1: Y(0), y2: Y(0), stroke: cssVar("--axis") }, svg);
+    el("line", { x1: m.l, x2: m.l + iw, y1: Y(cfg.ref), y2: Y(cfg.ref), stroke: cssVar("--s2"), "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
+    el("text", { x: m.l + iw / 2, y: H - 2, "text-anchor": "middle" }, svg).textContent = cfg.xLabel;
+  }
+
+  function legend(box, items) {
+    box.textContent = "";
+    for (const it of items) { const s = document.createElement("span"); const k = document.createElement("i");
+      if (it.cls) k.className = it.cls; else { k.className = "key"; k.style.background = `var(${it.color})`; }
+      s.append(k, document.createTextNode(it.name)); box.appendChild(s); }
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    if (!DATA) return;
+    const r = leerRegla(), p = leerP();
+    $("o-n").textContent = $("n").value + " días"; $("o-banda").textContent = pct(parseFloat($("banda").value) / 100, 1);
+    $("o-f").textContent = $("f").value + " días"; $("o-s").textContent = (r.tipo === "cruce" ? r.s : $("s").value) + " días";
+    $("o-L").textContent = $("L").value + " días";
+    let res;
+    try { res = T.ejecutar(DATA, activo, r, p); }
+    catch (e) { $("verdict").textContent = ""; const d = document.createElement("div"); d.className = "loading";
+      d.textContent = "El periodo elegido es demasiado corto. Amplía las fechas Desde y Hasta."; $("verdict").appendChild(d); return; }
+    const azar = T.pruebaAzar(res, 500, 7);
+    ultimo = { res, r, p, azar };
+    pintarVeredicto(res, r, azar);
+    pintarGraficos();
+    pintarRobustez(r, p);
+    pintarTabla(res);
+  }
+
+  function tile(lab, val, vs, neg) {
+    const d = document.createElement("div"); d.className = "tile";
+    const l = document.createElement("span"); l.className = "l"; l.textContent = lab;
+    const v = document.createElement("span"); v.className = "v" + (neg ? " neg" : ""); v.textContent = val;
+    d.append(l, v);
+    if (vs) { const s = document.createElement("span"); s.className = "vs"; s.append(document.createTextNode("vs mantener "));
+      const b = document.createElement("b"); b.textContent = vs; s.appendChild(b); d.appendChild(s); }
+    return d;
+  }
+  function pintarVeredicto(res, r, azar) {
+    const m = res.m, b = res.mbh, box = $("verdict"); box.textContent = "";
+    box.append(tile("Rentabilidad anual", pct(m.cagr), pct(b.cagr), m.cagr < 0),
+               tile("Sharpe", dec(m.sharpe), dec(b.sharpe)),
+               tile("Caída máxima", pct(m.max_dd, 0), pct(b.max_dd, 0), true));
+    const t = document.createElement("div"); t.className = "tile";
+    const l = document.createElement("span"); l.className = "l"; l.textContent = "Prueba contra el azar";
+    const v = document.createElement("span"); v.className = "v"; v.textContent = "p = " + azar.p.toFixed(2).replace(".", ",");
+    const pill = document.createElement("span");
+    const [cls, txt] = azar.p < 0.05 ? ["good", "Mejor que el azar"] : azar.p < 0.2 ? ["warn", "Indicio débil"] : ["none", "No se distingue del azar"];
+    pill.className = "pill " + cls; const dot = document.createElement("i"); dot.className = "dot"; pill.append(dot, document.createTextNode(txt));
+    t.append(l, v, pill); box.appendChild(t);
+    const f = $("facts"); f.textContent = "";
+    const fact = (lab, val) => { const s = document.createElement("span"); s.append(document.createTextNode(lab + " ")); const bb = document.createElement("b"); bb.textContent = val; s.appendChild(bb); f.appendChild(s); };
+    fact(NOMBRE[activo] + " ·", nombreRegla(r));
+    fact("Tiempo invertido", pct(m.exposicion, 0));
+    fact("Giro al año", dec(m.giro_anio));
+    fact("Volatilidad", pct(m.vol, 0) + " vs " + pct(b.vol, 0));
+    fact("10.000 USD →", usd(1e4 * m.final) + " vs " + usd(1e4 * b.final));
+    fact("Sharpe mediano al azar", dec(azar.mediana));
+  }
+
+  function pintarGraficos() {
+    const { res } = ultimo;
+    const t = res.fecha.map((x) => Date.parse(x + "T00:00:00Z"));
+    const eqS = T.equity(res.r).map((x) => 1e4 * x), eqB = T.equity(res.bh).map((x) => 1e4 * x);
+    legend($("lg-eq"), [{ name: "Estrategia", color: "--s1" }, { name: "Comprar y mantener", color: "--s2" }, { name: "Invertido", cls: "strip" }]);
+    lineChart($("ch-eq"), { label: "Capital de la estrategia frente a comprar y mantener", t, log: true, endLabels: true,
+      series: [{ name: "Estrategia", short: "Estrategia", color: "--s1", y: eqS }, { name: "Comprar y mantener", short: "Mantener", color: "--s2", y: eqB }],
+      strip: res.w.map((x) => (Number.isNaN(x) ? 0 : x)), fmt: kfmt, fmtTip: usd });
+    const dd = (e) => { let p = -Infinity; return e.map((x) => { p = Math.max(p, x); return x / p - 1; }); };
+    legend($("lg-dd"), [{ name: "Estrategia", color: "--s1" }, { name: "Comprar y mantener", color: "--s2" }]);
+    lineChart($("ch-dd"), { label: "Caída desde máximos", t, yMax0: true, height: 240,
+      series: [{ name: "Estrategia", color: "--s1", y: dd(eqS) }, { name: "Comprar y mantener", color: "--s2", y: dd(eqB) }],
+      fmt: (v) => Math.round(v * 100) + " %", fmtTip: (v) => pct(v, 0) });
+  }
+
+  function pintarRobustez(r, p) {
+    let items = [], titulo, xLabel;
+    const sh = (rg) => T.ejecutar(DATA, activo, rg, p).m.sharpe;
+    if (r.tipo === "sma") {
+      for (let n = 20; n <= 300; n += 10) items.push({ l: n, full: `Media ${n} días`, v: sh({ tipo: "sma", n, banda: r.banda }) });
+      if (!items.some((x) => x.l === r.n)) { items.push({ l: r.n, full: `Media ${r.n} días`, v: ultimo.res.m.sharpe }); items.sort((a, b) => a.l - b.l); }
+      items.forEach((x) => (x.sel = x.l === r.n)); titulo = "Robustez: Sharpe según la media"; xLabel = "días de la media";
+    } else if (r.tipo === "cruce") {
+      for (let s = Math.max(r.f + 10, 30); s <= 300; s += 10) items.push({ l: s, full: `Cruce ${r.f}/${s}`, v: sh({ tipo: "cruce", f: r.f, s }), sel: s === r.s });
+      titulo = `Robustez: Sharpe según la media lenta (rápida ${r.f})`; xLabel = "días de la media lenta";
+    } else if (r.tipo === "mom") {
+      for (let L = 10; L <= 365; L += 15) items.push({ l: L, full: `Momentum ${L} días`, v: sh({ tipo: "mom", L }) });
+      if (!items.some((x) => x.l === r.L)) { items.push({ l: r.L, full: `Momentum ${r.L} días`, v: ultimo.res.m.sharpe }); items.sort((a, b) => a.l - b.l); }
+      items.forEach((x) => (x.sel = x.l === r.L)); titulo = "Robustez: Sharpe según el periodo"; xLabel = "días de momentum";
+    } else {
+      for (const n of T.N_SMA) items.push({ l: "m" + n, full: `Precio > media ${n}`, v: sh({ tipo: "sma", n }) });
+      for (const L of T.L_MOM) items.push({ l: "r" + L, full: `Momentum ${L} días`, v: sh({ tipo: "mom", L }) });
+      items.push({ l: "Conj.", full: "Conjunto de 20 señales", v: ultimo.res.m.sharpe, sel: true });
+      titulo = "Las 20 señales por separado y el conjunto"; xLabel = "m = media de N días · r = retorno de N días";
+    }
+    $("rob-t").textContent = titulo;
+    const otros = items.filter((x) => !x.sel), mejores = otros.filter((x) => x.v > ultimo.res.mbh.sharpe).length;
+    legend($("lg-rob"), [{ name: "Seleccionado", cls: "box" }, { name: `Resto: ${mejores} de ${otros.length} superan a mantener`, cls: "box soft" }, { name: "Comprar y mantener", cls: "dash" }]);
+    barChart($("ch-rob"), { label: titulo, items, ref: ultimo.res.mbh.sharpe, xLabel });
+  }
+
+  function pintarTabla(res) {
+    const tb = $("tbl"); tb.textContent = "";
+    const hr = tb.createTHead().insertRow();
+    for (const h of ["Año", "Estrategia", "Comprar y mantener", "Diferencia", "Tiempo invertido"]) { const th = document.createElement("th"); th.textContent = h; hr.appendChild(th); }
+    const aS = T.anual(res.fecha, res.r), aB = T.anual(res.fecha, res.bh);
+    const expo = {}; res.fecha.forEach((f, i) => { const y = f.slice(0, 4); expo[y] = expo[y] || [0, 0]; expo[y][0] += Number.isNaN(res.w[i]) ? 0 : res.w[i]; expo[y][1]++; });
+    const body = tb.createTBody();
+    aS.forEach((x, i) => {
+      const tr = body.insertRow(); const c = (v, neg) => { const td = tr.insertCell(); td.textContent = v; if (neg) td.className = "neg"; };
+      c(String(x.anio)); c(pct(x.retorno), x.retorno < 0); c(pct(aB[i].retorno), aB[i].retorno < 0);
+      const dif = x.retorno - aB[i].retorno; c((dif >= 0 ? "+" : "") + pct(dif), dif < 0);
+      const e = expo[x.anio]; c(pct(e[0] / e[1], 0));
+    });
+  }
+
+  /* ---------- eventos ---------- */
+  let tmr = null;
+  function programar() { $("results").classList.add("stale"); clearTimeout(tmr); tmr = setTimeout(() => { render(); $("results").classList.remove("stale"); }, 80); }
+  $("panel").addEventListener("input", programar);
+  $("panel").addEventListener("submit", (e) => e.preventDefault());
+  document.querySelectorAll("[data-activo]").forEach((b) => b.addEventListener("click", () => { setActivo(b.dataset.activo); programar(); }));
+  document.querySelectorAll("[data-regla]").forEach((b) => b.addEventListener("click", () => { setRegla(b.dataset.regla); programar(); }));
+  document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => { restablecer(); PRESETS[b.dataset.preset](); programar(); }));
+  $("reset").addEventListener("click", () => { restablecer(); programar(); });
+  let rw = null;
+  const repintar = () => { if (!ultimo) return; pintarGraficos(); pintarRobustez(ultimo.r, ultimo.p); };
+  if ("ResizeObserver" in window) new ResizeObserver(() => { clearTimeout(rw); rw = setTimeout(repintar, 120); }).observe($("ch-eq"));
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repintar);
+  new MutationObserver(repintar).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  fetch("tendencia_data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => {
+    DATA = j;
+    const f = j.simbolos.BTCUSDT.fecha;
+    $("fin").min = $("inicio").min = "2018-01-01"; $("fin").max = $("inicio").max = f[f.length - 1];
+    $("meta").textContent = `Investigación · Binance spot · BTC y ETH diario · datos ${f[0]} → ${f[f.length - 1]}`;
+    render();
+  }).catch(() => { $("verdict").textContent = ""; const d = document.createElement("div"); d.className = "loading";
+    d.textContent = "No se pudieron cargar los datos (tendencia_data.json). Vuelve a cargar la página."; $("verdict").appendChild(d); });
+})();
+</script>

@@ -1,0 +1,43 @@
+# Registro previo de hipótesis — Fase 1 (derivados)
+# Escrito el 2026-12-02, ANTES de calcular ningún resultado con estos datos (salvo H1, ver nota).
+# Regla: no se cambian umbrales ni ventanas después de ver resultados. Una idea nueva = hipótesis nueva
+# con su propio identificador; todas cuentan para la corrección por pruebas múltiples.
+
+fase: derivados
+fecha_registro: "2026-12-02"
+periodos:
+  desarrollo: ["2019-01-01", "2025-05-31"]
+  reservado:  ["2025-06-01", "2026-12-01"]   # últimos 18 meses: decide; no se mira antes de congelar esto
+
+comun:
+  zscore: {ventana: expandente, minimo_dias: 365}   # media y desviación solo con el pasado
+  multiplicador: {si: "z > 1", entonces: 0.5, si_no: 1.0}   # solo reduce exposición, nunca la sube
+  coste: 0.0015            # por unidad de peso negociada (igual que el motor)
+  umbral: 0.10             # solo se opera si el peso cambia >= 10 puntos (igual que el motor)
+  cartera: "50 % BTC / 50 % ETH, cada uno con su conjunto de 20 señales y tamaño por volatilidad"
+
+criterios_para_quedarse:   # TODOS en el periodo reservado
+  C1: "Ratio retorno/|CVaR 5 %| de la cartera mejora >= 10 %"
+  C2: "p del bootstrap por bloques (30 días, emparejado) < 0,05 tras corrección de Holm sobre H1–H4"
+  C3: "El Sharpe de la cartera no cae más de 0,05"
+  C4: "La mejora del ratio tiene el mismo signo en BTC, en ETH y en el periodo de desarrollo"
+
+hipotesis:
+  H1:
+    nombre: Funding alto
+    idea: "Apalancamiento largo saturado → más riesgo de caída (Christin et al. 2023, crypto carry)"
+    indicador: "media de los cobros de funding de los últimos 30 días, anualizada"
+    nota: "CONTAMINADA: ya se miró en la prueba preliminar del 2026-12-02 (2020–2026). Se incluye para el registro."
+  H2:
+    nombre: Acumulación de apalancamiento
+    idea: "Interés abierto que crece deprisa (en monedas, sin efecto precio) precede a liquidaciones en cascada"
+    indicador: "cambio logarítmico a 30 días del interés abierto en monedas (Binance USDT-M)"
+  H3:
+    nombre: Prima de futuros trimestrales alta
+    idea: "Prima anualizada alta del trimestral sobre el contado = demanda apalancada de largos"
+    indicador: "media de 7 días de (trimestral / contado − 1) × 365 / días al vencimiento"
+  H4:
+    nombre: Tamaño con volatilidad implícita
+    idea: "La volatilidad implícita anticipa la realizada mejor que la histórica de 30 días"
+    regla: "escala = min(1, 0,40 / (DVOL / 100)) en lugar de min(1, 0,40 / vol. realizada 30 d)"
+    nota: "No usa z-score ni multiplicador: sustituye el tamaño por volatilidad"

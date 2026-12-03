@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Vigía · contexto de texto y eventos (Fase 3)</title>
+<style>
+body{font:14px/1.5 system-ui,Segoe UI,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#1d2433;background:#fafbfc}
+h1{font-size:1.5rem;margin-bottom:.2rem} h2{font-size:1.1rem;margin:0 0 .4rem} section{background:#fff;border:1px solid #e3e7ee;border-radius:10px;padding:1rem 1.2rem;margin:1rem 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums} th,td{padding:.3rem .5rem;border-bottom:1px solid #eef1f5;text-align:right;white-space:nowrap}
+th:nth-child(-n+3),td:nth-child(-n+3){text-align:left} th{color:#5b6475;font-weight:600} tr.res td{background:#f6f9ff}
+em{font-style:normal;font-size:.8rem;padding:.15rem .5rem;border-radius:99px;margin-left:.5rem} em.des{background:#fdecec;color:#a12626} em.si{background:#e5f6ea;color:#1c6b35}
+.crit span{margin-right:.8rem;font-weight:600} .ok{color:#1c6b35} .no{color:#a12626} .nota{color:#8a5a00} .sub{color:#5b6475}
+</style></head><body>
+<h1>Vigía · contexto de texto y eventos (Fase 3)</h1>
+<p class="sub">Generado 2026-12-03 19:36 UTC. Hipótesis registradas el 2026-12-02. Hackeos de DeFiLlama y volumen de noticias de GDELT. Si se cumple la condición, la exposición se reduce a la mitad. Registro: <code>hipotesis/texto.yaml</code>.
+Costes 0,15 % y umbral de 10 puntos, como el motor. Cartera 50 % BTC / 50 % ETH. Filas azules = periodo reservado (decide).</p>
+<section><h2>Criterios para quedarse (todos, en el periodo reservado)</h2><ul><li><b>C1</b>: Ratio retorno/|CVaR 5 %| de la cartera mejora &gt;= 10 %</li><li><b>C2</b>: p del bootstrap por bloques (30 días, emparejado) &lt; 0,05 tras corrección de Holm sobre H5–H7</li><li><b>C3</b>: El Sharpe de la cartera no cae más de 0,05</li><li><b>C4</b>: La mejora del ratio tiene el mismo signo en BTC, en ETH y en el periodo de desarrollo</li></ul>
+<p class="sub">«Ratio ret./CVaR» = retorno anual / |media del 5 % de peores días|. No cambia si solo se reduce la posición en bloque:
+mejora solo si el filtro recorta más en los días malos que en los buenos. p = proporción de remuestras (bootstrap por bloques de 30 días) sin mejora.</p></section>
+
+<section><h2>H5 · Hackeo grande reciente <em class="des">DESCARTADA</em></h2>
+<p>Un robo grande (exchange, puente, DeFi) dispara ventas forzadas y aversión al riesgo durante días. <b>Indicador:</b> algún hackeo de DeFiLlama de 100 M USD o más conocido en los 7 días anteriores a la decisión.</p><p class='nota'>La lista de DeFiLlama se compila después: se supone conocido el día siguiente al hackeo; los importes pueden haberse revisado.</p>
+<p class="crit"><span class='no'>C1 ✗</span> <span class='no'>C2 ✗</span> <span class='ok'>C3 ✓</span> <span class='no'>C4 ✗</span></p>
+<table><tr><th>Periodo</th><th>Activo</th><th>Días</th><th>Días con cambio</th><th>Sharpe</th>
+<th>Ratio ret./CVaR</th><th>Mejora ratio</th><th>p</th><th>Caída máx.</th><th>CAGR</th></tr><tr class=''><td>desarrollo</td><td>BTCUSDT</td><td>2019-01-01 → 2025-05-31</td><td>8 %</td><td>1.42 → 1.37</td><td>12.3 → 11.8</td><td>-3.5 %</td><td>0.753</td><td>-30.8 % → -33.6 %</td><td>47.0 % → 43.7 %</td></tr><tr class=''><td>desarrollo</td><td>ETHUSDT</td><td>2019-01-01 → 2025-05-31</td><td>8 %</td><td>1.21 → 1.20</td><td>10.2 → 10.0</td><td>-1.6 %</td><td>0.577</td><td>-30.4 % → -31.3 %</td><td>38.5 % → 37.0 %</td></tr><tr class=''><td>desarrollo</td><td>cartera</td><td>2019-01-01 → 2025-05-31</td><td>8 %</td><td>1.42 → 1.39</td><td>11.7 → 11.4</td><td>-3.0 %</td><td>0.687</td><td>-30.4 % → -31.2 %</td><td>43.6 % → 41.2 %</td></tr><tr class='res'><td>reservado</td><td>BTCUSDT</td><td>2025-06-01 → 2026-12-01</td><td>9 %</td><td>-0.14 → -0.06</td><td>-1.1 → -0.5</td><td>59.8 %</td><td>0.136</td><td>-20.6 % → -20.9 %</td><td>-4.5 % → -2.7 %</td></tr><tr class='res'><td>reservado</td><td>ETHUSDT</td><td>2025-06-01 → 2026-12-01</td><td>10 %</td><td>0.44 → 0.39</td><td>3.5 → 3.1</td><td>-11.7 %</td><td>0.799</td><td>-22.5 % → -23.9 %</td><td>8.2 % → 6.6 %</td></tr><tr class='res'><td>reservado</td><td>cartera</td><td>2025-06-01 → 2026-12-01</td><td>10 %</td><td>0.20 → 0.21</td><td>1.5 → 1.6</td><td>5.6 %</td><td>0.505</td><td>-20.4 % → -21.2 %</td><td>1.9 % → 2.1 %</td></tr></table></section>
+<section><h2>H6 · Pico de noticias regulatorias <em class="des">SIN DATOS SUFICIENTES</em></h2>
+<p>Una avalancha de noticias regulatorias (SEC, prohibiciones, demandas) precede a caídas (Auer y Claessens, BIS 2018). <b>Indicador:</b> cuota diaria GDELT de artículos cripto con términos regulatorios; z = (media 7 d − media 90 d) / desv. 90 d &gt; 2.</p><p class='nota'>Consulta fijada en contexto/gdelt.py (tema &#x27;regulacion&#x27;); normalizada por los artículos cripto del día.</p>
+<p class="crit"></p>
+<table><tr><th>Periodo</th><th>Activo</th><th>Días</th><th>Días con cambio</th><th>Sharpe</th>
+<th>Ratio ret./CVaR</th><th>Mejora ratio</th><th>p</th><th>Caída máx.</th><th>CAGR</th></tr></table></section>
+<section><h2>H7 · Pico de noticias de hackeos <em class="des">SIN DATOS SUFICIENTES</em></h2>
+<p>Igual que H5, pero medido por la atención de los medios en vez de por una lista de eventos. <b>Indicador:</b> cuota diaria GDELT de artículos cripto con términos de hackeo; z (7 d frente a 90 d) &gt; 2.</p><p class='nota'>Consulta fijada en contexto/gdelt.py (tema &#x27;hackeo&#x27;).</p>
+<p class="crit"></p>
+<table><tr><th>Periodo</th><th>Activo</th><th>Días</th><th>Días con cambio</th><th>Sharpe</th>
+<th>Ratio ret./CVaR</th><th>Mejora ratio</th><th>p</th><th>Caída máx.</th><th>CAGR</th></tr></table></section>
+</body></html>

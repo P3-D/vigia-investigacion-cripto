@@ -1,0 +1,15 @@
+# entorno y cachés
+.venv/
+__pycache__/
+.pytest_cache/
+.claude/
+
+# datos: se descargan con descargar_datos.py o los captura la propia app
+# (no se redistribuyen datos de terceros ni el historial local de la cartera en papel)
+data/
+copias/
+
+# páginas regenerables que contienen titulares y resúmenes de prensa de terceros
+resultados/informes/
+resultados/informe_semanal.html
+resultados/contexto_temas.html
